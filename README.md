@@ -190,6 +190,9 @@ Panos was made in December 2026 by Dr Robert Smallshire and Claude Opus.
 The name on the title screen is drawn with Libre Baskerville, by the Libre Baskerville
 Project Authors, under the SIL Open Font License (`tools/fonts/OFL.txt`).
 
+The changes and additions made for the port are under the MIT licence: see `LICENSE`,
+which also says what it does not cover.
+
 The 1987 posting has no licence. Steven J. Edwards, who ported the program in 1993, wrote
 that it had been "generously released into the public domain". See
 `original/PROVENANCE.md`. Panos and the C compiler are Acorn's and are not included, but
