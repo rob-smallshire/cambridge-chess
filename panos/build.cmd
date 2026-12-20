@@ -7,5 +7,7 @@ $ cc ui
 $ cc scrn
 $ cc squares
 $ cc pieces
-$ link chess,moves,think,ui,scrn,squares,pieces c,pas
+$ cc title
+$ cc shapes
+$ link chess,moves,think,ui,scrn,squares,pieces,title,shapes c,pas
 $ .echo CHESS is built. Type: chess

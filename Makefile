@@ -2,7 +2,7 @@
 # tools/build-panos.sh builds the real thing.
 CC = cc
 CFLAGS = -std=gnu89 -w -O1 -g -fsanitize=address,undefined -DHOST
-SOURCES = src/chess.c src/moves.c src/think.c src/ui.c src/scrn.c src/squares.c src/pieces.c
+SOURCES = src/chess.c src/moves.c src/think.c src/ui.c src/scrn.c src/squares.c src/pieces.c src/title.c src/shapes.c
 
 build/chess-host: $(SOURCES) src/chess.h
 	mkdir -p build

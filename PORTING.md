@@ -71,3 +71,11 @@ The 32016 searches between 30 and 100 positions a second.
 - **Shapes** are in `pieces.c`, which `tools/make-pieces.py` writes.
 - **Typing** is confined to a text window, so that a long line cannot run over the board.
 - **`chess text`** gives the original board. The search is not changed.
+
+## The title screen
+
+- **`title.c`** prints it as characters, in the same way as the pieces. The picture is in
+  `shapes.c`, which `tools/make-title.py` draws and cuts up. Filling it in as triangles on
+  the BBC Micro (PLOT 85) also worked, but took half a minute.
+  Change `NAME` in the script for another name, and it is made to fit.
+- **VDU 19** makes white show as black while it is drawn, and then reveals it all at once.

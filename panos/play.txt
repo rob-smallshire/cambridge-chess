@@ -1,4 +1,4 @@
-CHESS by John Stanback, 1987
+CAMBRIDGE CHESS, by John Stanback, 1987
 for Panos on the Acorn 32016 Second Processor
 
 With this disc in drive 0, type at the Panos prompt:
@@ -20,3 +20,6 @@ a full name, such as dfs::1.mygame-dat. End the name with -dat.
 chess-rif   the program
 chess-dat   the opening book; keep it beside the program
 mate4-dat   the sample position
+
+Patches for BSD Unix by Rich Salz, 1987. Panos version by
+Dr Robert Smallshire and Claude Opus, 2026.

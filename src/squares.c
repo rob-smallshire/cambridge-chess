@@ -74,7 +74,7 @@ unsigned int a,b;
 
 /* Print a character whose rows of pixels are the bytes of a, then b. */
 
-static cell(a,b)
+cell(a,b)
 unsigned int a,b;
 {
   register int i,n;

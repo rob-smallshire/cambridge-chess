@@ -5,7 +5,8 @@
 
     Patches for BSD Unix by Rich Salz (rs@mirror.TMC.COM) - 5/3/87
 
-    Ported to Panos on the Acorn 32016 Second Processor, December 2026.
+    Ported to Panos on the Acorn 32016 Second Processor, December 2026,
+    by Dr Robert Smallshire and Claude Opus.
     See PORTING.md for what was changed and why; scrn.c has the screen,
     the keyboard and the clock. Define HOST to compile it for Unix.
 
@@ -302,7 +303,12 @@ char buff[LINELEN];
   ClrScreen();
   buff[0] = '\0';
   if (!batch)
-    readline(20,1,"enter response time (or RETURN for default): ",buff,LINELEN);
+    {
+      if (graphic) title();
+      readline(graphic ? 31 : 20,graphic ? 12 : 1,
+               "Seconds to think about a move (30 is good, RETURN for 400): ",
+               buff,LINELEN);
+    }
   response_time = buff[0] ? atoi(buff) : DEF_TIME;
   ClrScreen(); PrintBoard(white,0,0,1);
   InitializeStats();

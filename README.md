@@ -1,4 +1,4 @@
-# Stanback's chess program for Acorn Panos
+# Cambridge Chess: Stanback's chess program for Acorn Panos
 
 John Stanback's chess program of 1987, from which GNU Chess grew, running under
 Panos on Acorn's 32016 Second Processor for the BBC Micro.
@@ -183,7 +183,9 @@ with 32016 support, in `../beebium` or where `BEEBIUM_DIRPATH` says.
 ## Credits and licence
 
 The program is by John Stanback, with changes for BSD Unix by Rich Salz. The port to
-Panos was made in December 2026.
+Panos was made in December 2026 by Dr Robert Smallshire and Claude Opus.
+The name on the title screen is drawn with Libre Baskerville, by the Libre Baskerville
+Project Authors, under the SIL Open Font License (`tools/fonts/OFL.txt`).
 
 The 1987 posting has no licence. Steven J. Edwards, who ported the program in 1993, wrote
 that it had been "generously released into the public domain". See
