@@ -186,7 +186,11 @@ git push --follow-tags
 | `src/` | the port |
 | `panos/` | the command files and readmes for the discs and the archive |
 | `PORTING.md` | what was changed and why |
+| `docs/porting-to-panos.md` | how to port another C program to Panos in the same way: start here |
+| `docs/driving-panos-from-an-agent.md` | Beebium and its console: building and testing in Panos from scripts or an AI agent |
+| `docs/acorn-files-and-discs.md` | Panos file names, DFS floppies, oaknut's `disc` tool, and the Econet archive |
 | `docs/acorn-c-on-panos.md` | lessons about Acorn's C compiler, and errata for its manual |
+| `docs/bbc-graphics-from-panos.md` | drawing with the BBC Micro's VDU drivers from C: the board and the title screen |
 | `probes/` | the small programs which taught us them |
 | `tools/build-panos.sh` | builds the program on an emulated machine and makes the discs and the archive |
 | `pyproject.toml` | the Python tools which do this, for `uv` |
