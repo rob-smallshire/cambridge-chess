@@ -1,6 +1,6 @@
 #!/bin/sh
 # Build CHESS with Acorn's compiler, on an emulated BBC Micro with a 32016,
-# and make both discs in dist/. It does what the source disc's readme tells
+# and make the discs and archive in dist/. It does what the source disc's readme tells
 # its user to do: install to the hard disc, then build there.
 #
 #   tools/build-panos.sh            at ten times a real machine's speed
@@ -38,4 +38,5 @@ panos "build" 6000
 panos "copy chess-rif -to dfs::0" 300
 console get chess-rif --to build/panos
 tools/make-discs.sh game
+tools/make-discs.sh archive
 ls -l dist

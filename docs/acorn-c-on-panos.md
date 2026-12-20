@@ -99,6 +99,12 @@ BinaryTime(&now);      /* a negative result is an error */
   error by itself.
 - `-nodiags` made our program 2 KB smaller and no faster.
 - On a DFS floppy a name has at most seven characters.
+- `chess-c` is the file `c.chess` on DFS, but `_c.chess` on ADFS and NFS.
+- Compiling works with the source on an Econet file server and no local drives. Our
+  build took 17 minutes that way, against under ten from a hard disc, with both
+  machines emulated at real speed. Panos makes directories such as `_aof` itself.
+- Panos gives its files the RISC OS filetype `&FFF` and a RISC OS date. It showed a
+  date in 1986 properly, and one in 2026 as raw hexadecimal addresses.
 
 ## Errata for the 32000 C Reference Manual
 

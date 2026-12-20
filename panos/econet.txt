@@ -1,0 +1,43 @@
+CHESS by John Stanback, 1987
+for Panos on the Acorn 32016 Second Processor, from an Econet server
+
+This directory has the game, ready to play, and its source. Log on,
+start Panos, and make this directory the current one. If it is at the
+root of the file server:
+
+   set dir nfs:$.Chess
+   chess
+
+It first asks how many seconds to think about each move. RETURN gives
+the original 400 seconds, which is a long wait; 30 is a good start.
+
+Type moves as e2e4, and o-o or o-o-o to castle. Type help for the
+commands, and quit to leave. ESCAPE leaves at once, in mid-thought.
+
+A position to try: type get, then mate4-dat, then switch. With 300
+seconds a move it finds and delivers mate, beginning g5f7.
+
+Games are saved and listed in the current directory. If you may not
+write there, save to your own with a name such as nfs:&.mygame-dat
+
+To build it again from the source you need Acorn's 32000 C compiler,
+1 Mbyte of 32016 memory, and write access to this directory:
+
+   build
+
+That replaces chess-rif, the game. To check it, "chess bench 3
+mate4-dat" should end with: move g5f7  score 790  nodes 2258
+
+On the file server Panos's chess-c is the file chess in directory _c,
+and so for the other types:
+
+chess-rif   the game
+chess-dat   the opening book
+mate4-dat   the sample position
+chess-c     the variables, the main program and choosing a move
+moves-c     making, unmaking and listing moves
+think-c     scoring positions and searching
+ui-c        the commands, the display and the files
+scrn-c      screen, keyboard and clock: all that is special to Panos
+chess-h     what the modules share
+build-cmd   compiles and links the game
