@@ -1,0 +1,100 @@
+# Build CHESS as its users would: with Acorn's C compiler, under Panos, on a BBC
+# Micro with a 32016 Second Processor, emulated by Beebium.
+#
+# A tag such as v2026.1, which bump-my-version makes, also publishes the discs and the archive as a release.
+
+name: Build
+
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  panos:
+    name: Compile and test in Panos
+    # Beebium's Linux package needs glibc 2.41, which is newer than ubuntu-24.04's
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v8.0.0
+        with:
+          version: "0.12.3"
+
+      - name: See that the tag is the program's version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: grep -F "\"${GITHUB_REF_NAME#v}\"" src/version.h
+
+      - name: Install the tools
+        run: uv sync --locked
+
+      - name: See that the generated source is up to date
+        run: |
+          uv run python tools/make-pieces.py
+          uv run python tools/make-title.py
+          git diff --exit-code src
+
+      - name: Check the program on this machine
+        run: tools/check-host.sh
+
+      - name: Compile it in Panos, and make the discs and the archive
+        run: tools/build-panos.sh
+
+      - name: Check it in Panos
+        run: tools/check-panos.sh
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: cambridge-chess
+          path: |
+            dist/chess-game.ssd
+            dist/chess-source.ssd
+            dist/chess.zip
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: build-records
+          path: |
+            build/console/*.transcript
+            build/*.txt
+            build/*.png
+
+  release:
+    name: Publish the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: panos
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: cambridge-chess
+          path: dist
+
+      - name: Publish the discs and the archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cat > notes.md <<'NOTES'
+          John Stanback's chess program of 1987, for Panos on Acorn's 32016 Second Processor.
+
+          - `chess-game.ssd`: the game, ready to play, on a DFS floppy
+          - `chess-source.ssd`: the source, to build with Acorn's C compiler
+          - `chess.zip`: both, for an Econet file server
+
+          Compiled by Acorn's own compiler, under Panos, on an emulated BBC Micro.
+          NOTES
+          gh release create "$TAG" --verify-tag --title "Cambridge Chess ${TAG#v}" \
+            --notes-file notes.md dist/*

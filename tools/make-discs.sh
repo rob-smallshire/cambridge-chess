@@ -1,5 +1,5 @@
 #!/bin/sh
-# Make the discs and the archive in dist/ with oaknut's disc tool (PyPI: oaknut-disc).
+# Make the discs and the archive in dist/ with oaknut's disc tool, which uv installs.
 #
 #   tools/make-discs.sh source    chess-source.ssd, from src, original and panos
 #   tools/make-discs.sh game      chess-game.ssd, with build/panos/chess-rif
@@ -7,6 +7,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p dist
+disc() { uv run --quiet --locked disc "$@"; }
 case $1 in
 archive) image_filepath=dist/chess.zip ;;
 *) image_filepath=dist/chess-$1.ssd ;;
@@ -33,6 +34,7 @@ archive)
     done
     for module in chess moves think ui scrn squares pieces title shapes; do put "c.$module" "src/$module.c"; done
     put h.chess src/chess.h
+    put h.version src/version.h
     put cmd.build panos/build.cmd
     put txt.readme panos/econet.txt
     put rif.chess build/panos/chess-rif
@@ -43,6 +45,7 @@ source)
     disc create "$image_filepath" --title "CHESS SRC"
     for module in chess moves think ui scrn squares pieces title shapes; do add "c.$module" "src/$module.c"; done
     add h.chess src/chess.h
+    add h.version src/version.h
     add e.install panos/install.cmd
     add e.build panos/build.cmd
     add t.readme panos/source.txt ;;

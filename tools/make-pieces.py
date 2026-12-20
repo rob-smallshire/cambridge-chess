@@ -1,6 +1,6 @@
 """Draw the chess pieces and write them as C data for the graphical board.
 
-    uv run --with pillow python tools/make-pieces.py [PREVIEW.png]
+    uv run python tools/make-pieces.py [PREVIEW.png]
 
 A square is 6 by 3 characters in MODE 0, 48 by 24 pixels, and a pixel is half as
 wide as it is high. The shapes below are on a grid of 48 by 48 of the pixel's

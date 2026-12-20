@@ -1,7 +1,6 @@
 """Type lines at the console's machine and take pictures of its screen.
 
-    uv run --project ../beebium/clients/beebium-python-client --with pillow \
-        python tools/screen.py OUT.png [LINE SECONDS]...
+    tools/beebium.sh python tools/screen.py OUT.png [LINE SECONDS]...
 
 Unlike tools/console.sh this has no serial copy of the output, which would hold
 the machine to 960 bytes a second, so it shows the true speed of the display.

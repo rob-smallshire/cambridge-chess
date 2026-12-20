@@ -1,6 +1,6 @@
 """Draw the picture on the title screen and write it, cut into characters, as src/shapes.c.
 
-    uv run --with pillow python tools/make-title.py [PREVIEW.png]
+    uv run python tools/make-title.py [PREVIEW.png]
 
 The pieces are the outlines in make-pieces.py, so they match the board's. The name is
 in Libre Baskerville (tools/fonts), after the printer to the University of Cambridge. Plotting
@@ -167,27 +167,39 @@ def picture():
     heading(606, 5)
 
 
-def heading(width, top):
-    """The name across the screen. Each letter starts on a whole pixel, so that
-    the same letters look the same, and none touches the next."""
-    size = 800
-    font = ImageFont.truetype(root_dirpath / "tools/fonts/LibreBaskerville-wght.ttf", size)
-    font.set_variation_by_axes([600])
-    tracking = 1
-    scale = (width - tracking * (len(NAME) - 1)) / font.getlength(NAME)
-    scale = min(scale, 0.085)           # no higher than there is room for
+def glyph(font, letter, scale):
+    """A letter as pixels, cut to its left and right edges, with its cap height in whole ones."""
     _, cap_top, _, base = font.getbbox("H")
-    left = round((640 - font.getlength(NAME) * scale - tracking * (len(NAME) - 1)) / 2)
-    for i, letter in enumerate(NAME):
+    left, _, right, _ = font.getbbox(letter)
+    margin = 4                          # rows above the capitals and below the line
+    rows = round((base - cap_top) * scale / 2)      # a pixel is half as wide as it is high
+    down = (base - cap_top) / rows
+    columns = math.ceil((right - left) * scale)
+    big = Image.new("L", (round(columns / scale), round((rows + 2 * margin) * down)))
+    ImageDraw.Draw(big).text((-left, margin * down - cap_top), letter, font=font, fill=255)
+    small = big.resize((columns, rows + 2 * margin), Image.Resampling.BOX).point(lambda v: 255 * (v >= 100))
+    x0, _, x1, _ = small.getbbox()
+    return small.crop((x0, 0, x1, small.height)), margin
+
+
+def heading(width, top):
+    """The name across the screen, its letters on whole pixels and never touching."""
+    font = ImageFont.truetype(root_dirpath / "tools/fonts/LibreBaskerville-wght.ttf", 800,
+                              layout_engine=ImageFont.Layout.BASIC)
+    font.set_variation_by_axes([600])
+    scale = min(width / font.getlength(NAME), 0.085)    # no higher than there is room for
+    glyphs, x, gap = [], 0, 0
+    for letter in NAME:
         if letter == " ":
+            gap = round(font.getlength(" ") * scale) + 2
             continue
-        # a pixel is half as wide as it is high
-        glyph = Image.new("L", (math.ceil(size * 1.5 * scale), 40))
-        big = Image.new("L", (round(glyph.width / scale), round(40 * 2 / scale)))
-        ImageDraw.Draw(big).text((size * 0.1, 4 * 2 / scale - cap_top), letter, font=font, fill=255)
-        glyph = big.resize(glyph.size, Image.Resampling.BOX).point(lambda v: 255 * (v >= 110))
-        x = left + round(font.getlength(NAME[:i + 1]) * scale - font.getlength(letter) * scale) + tracking * i
-        image.paste(1, (x - round(size * 0.1 * scale), top - 4), glyph)
+        bitmap, margin = glyph(font, letter, scale)
+        x += gap
+        glyphs.append((x, bitmap))
+        x += bitmap.width
+        gap = 4
+    for at, bitmap in glyphs:
+        image.paste(1, (at + (640 - x) // 2, top - margin), bitmap)
 
 
 def cut():

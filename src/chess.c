@@ -13,6 +13,7 @@
 */
 
 #include "chess.h"
+#include "version.h"
 
 char mvstr1[6],mvstr2[6];
 struct leaf Tree[2000],*root;
@@ -109,7 +110,7 @@ char *argv[];
       if (strcmp(argv[1],"bench") == 0) Bench(argc > 3 ? argv[3] : "");
       else if (strcmp(argv[1],"play") == 0)
         SelfPlay(argc > 3 ? atoi(argv[3]) : 10);
-      else printf("usage: chess [text | bench depth [game] | play depth moves]\n");
+      else printf("Cambridge Chess %s\nusage: chess [text | bench depth [game] | play depth moves]\n",VERSION);
       return(0);
     }
   initscr();

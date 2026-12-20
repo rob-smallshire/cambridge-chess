@@ -4,6 +4,7 @@
 */
 
 #include <stdio.h>
+#include "version.h"
 
 extern FILE *vduout;
 extern unsigned int shapes[];
@@ -35,6 +36,7 @@ title()
 {
   register int i,n;
   register unsigned int *p;
+  char line[40];
 
   palette(0);                   /* draw it unseen, black on black */
   for (i = 0; i < nplaces; i++)
@@ -45,6 +47,8 @@ title()
       while (n-- > 0) cell(p[0],p[1]);
     }
   centre(4,"F O R   T H E   A C O R N   3 2 0 1 6   A N D   P A N O S");
+  strcpy(line,"Version "); strcat(line,VERSION);
+  centre(5,line);
   centre(26,"Written by John Stanback, 1987");
   centre(27,"Patches for BSD Unix by Rich Salz, 1987");
   centre(28,"Panos version by Dr Robert Smallshire and Claude Opus, 2026");

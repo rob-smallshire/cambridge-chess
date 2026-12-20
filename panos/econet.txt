@@ -1,5 +1,6 @@
 CAMBRIDGE CHESS, by John Stanback, 1987
 for Panos on the Acorn 32016 Second Processor, from an Econet server
+Version 2026.1
 
 This directory has the game, ready to play, and its source. Log on,
 start Panos, and make this directory the current one. If it is at the
@@ -44,6 +45,7 @@ pieces-c    the shapes of the pieces
 title-c     the title screen
 shapes-c    the picture on it
 chess-h     what the modules share
+version-h  the version of the program
 build-cmd   compiles and links the game
 
 Patches for BSD Unix by Rich Salz, 1987. Panos version by

@@ -13,8 +13,6 @@ project_dirpath=$(cd "$(dirname "$0")/.." && pwd)
 cd "$project_dirpath"
 console() { tools/console.sh "$@"; }
 : "${SPEED:=10}"
-: "${BEEBIUM_DIRPATH:=$project_dirpath/../beebium}"
-: "${BEEBIUM_SERVER_FILEPATH:=$BEEBIUM_DIRPATH/build/src/server/beebium-server}"
 floppy_filepath=build/console/default.ssd
 mkdir -p build/console build/panos
 
@@ -28,15 +26,14 @@ panos() {
 tools/make-discs.sh source
 console stop >/dev/null 2>&1 || true
 cp dist/chess-source.ssd "$floppy_filepath"      # the console's own floppy
-console launch --preset model-b-plus-32016-copro \
-    --server "$BEEBIUM_SERVER_FILEPATH" -- --speed "$SPEED" \
+console launch --preset model-b-plus-32016-copro -- --speed "$SPEED" \
     --floppy "0:$project_dirpath/$floppy_filepath"
 console run "*Panos" --prompt "->" --timeout 120
 panos "set date 20-dec-86 12:00"
 panos "dfs::0.install" 600
 panos "build" 6000
 # The program does not fit beside its source; the floppy here is only a copy.
-for name in mate4-dat chess-dat readme-txt build-cmd install-cmd chess-h \
+for name in mate4-dat chess-dat readme-txt build-cmd install-cmd chess-h version-h \
     shapes-c title-c pieces-c squares-c scrn-c ui-c think-c moves-c chess-c; do
     console rm "$name"
 done

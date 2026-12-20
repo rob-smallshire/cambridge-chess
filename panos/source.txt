@@ -1,4 +1,5 @@
 CAMBRIDGE CHESS, by John Stanback, 1987: source for Panos
+Version 2026.1
 
 You need Panos 1.4 on an Acorn 32016 Second Processor or Cambridge
 Co-Processor with 1 Mbyte, Acorn's 32000 C compiler installed, and an
@@ -23,6 +24,7 @@ pieces-c   the shapes of the pieces
 title-c     the title screen
 shapes-c    the picture on it
 chess-h  what the modules share
+version-h  the version of the program
 install-cmd copies all this to a hard disc
 build-cmd   compiles and links it
 chess-dat   the opening book

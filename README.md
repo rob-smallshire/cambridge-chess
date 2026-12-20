@@ -12,11 +12,13 @@ hardware: a BBC Master with a 32016 Second Processor in its "cheese wedge" case.
 
 - A BBC Micro with a 32016 Second Processor and 1 MB of memory, or an emulation
   of one, running Panos 1.40. The game has not been tried with less memory.
-- To play: `dist/chess-game.ssd`.
-- To build: `dist/chess-source.ssd`, an ADFS hard disc, and Acorn's 32000 C
+- To play: `chess-game.ssd`.
+- To build: `chess-source.ssd`, an ADFS hard disc, and Acorn's 32000 C
   compiler installed in Panos.
-- To do either without any drives, from an Econet file server: `dist/chess.zip`.
+- To do either without any drives, from an Econet file server: `chess.zip`.
 
+All three are with the latest
+[release](https://github.com/rob-smallshire/cambridge-chess/releases).
 Both discs are 80-track, single-sided DFS. Each of the three has a `readme-txt`.
 
 In a build of Beebium which supports the 32016, the machine to choose is the preset
@@ -26,8 +28,7 @@ Beebium's console, which has no window:
 
 ```
 tools/console.sh launch --preset model-b-plus-32016-copro \
-    --server ../beebium/build/src/server/beebium-server \
-    -- --speed 10 --floppy 0:$PWD/dist/chess-game.ssd
+    -- --speed 10 --floppy 0:/path/to/chess-game.ssd
 tools/console.sh run "*Panos" --prompt "->" --timeout 120
 ```
 
@@ -66,7 +67,7 @@ end with `move g5f7  score 790  nodes 2258` and the time taken.
 
 ## Play and build from an Econet file server
 
-`dist/chess.zip` has both the prebuilt game and the source, for a 32016 with no
+`chess.zip` has both the prebuilt game and the source, for a 32016 with no
 drives of its own whose Panos comes from the file server. Copy it to the server and
 unpack it there with SparkFS, SparkPlug or another archiver which keeps Acorn file
 information. It makes one directory, `Chess`. If that is at the root of the server,
@@ -163,8 +164,20 @@ White's; `c` changes to the other colour and back. `#` clears the board and `.` 
 ## Build it from this repository
 
 `tools/build-panos.sh` does all of that on an emulated machine and makes the discs and
-the archive in `dist/`. It needs `uv`, `oaknut-disc` from PyPI, and a development build of Beebium
-with 32016 support, in `../beebium` or where `BEEBIUM_DIRPATH` says.
+the archive in `dist/`. It needs only [uv](https://docs.astral.sh/uv/), which
+installs Beebium and the other tools from PyPI in the versions `uv.lock` gives. To use a
+Beebium source tree with a built server instead, set `BEEBIUM_DIRPATH` to where it is.
+
+`tools/check-host.sh` and then `tools/check-panos.sh` see that the program finds the same
+moves on a modern machine as in Panos. GitHub Actions does all this for every change, and
+publishes a release for a version's tag: see `.github/workflows/build.yml`.
+
+The version, such as 2026.1, is the year and the release within it. To make a release:
+
+```
+uvx bump-my-version bump n     # or bump year, for the first in a new year
+git push --follow-tags
+```
 
 `make` builds the same source for a modern machine, for testing. Run it in
 `original/`, where its opening book is: `../build/chess-host`.
@@ -180,7 +193,9 @@ with 32016 support, in `../beebium` or where `BEEBIUM_DIRPATH` says.
 | `docs/acorn-c-on-panos.md` | lessons about Acorn's C compiler, and errata for its manual |
 | `probes/` | the small programs which taught us them |
 | `tools/build-panos.sh` | builds the program on an emulated machine and makes the discs and the archive |
-| `tools/make-discs.sh` | makes the discs and the archive; needs `oaknut-disc` from PyPI |
+| `pyproject.toml` | the Python tools which do this, for `uv` |
+| `.bumpversion.toml` | where the version is kept; `src/version.h` gives it to the program |
+| `tools/make-discs.sh` | makes the discs and the archive |
 | `Makefile` | builds the same source on a modern machine, for testing |
 
 ## Credits and licence

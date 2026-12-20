@@ -5,9 +5,9 @@ and the tools, probes, documentation, command files and artwork.
 It does not cover, and the authors of the port cannot license:
 
 - the original program, by John Stanback with patches by Rich Salz, in
-  original/ and where it remains in src/ and dist/. The 1987 posting has no
-  licence; see original/PROVENANCE.md for what is known;
-- the parts of Acorn's run-time libraries in the prebuilt program in dist/;
+  original/ and where it remains in src/ and the programs built from it. The
+  1987 posting has no licence; see original/PROVENANCE.md for what is known;
+- the parts of Acorn's run-time libraries in the prebuilt programs;
 - the Libre Baskerville font in tools/fonts/, which is under the SIL Open Font
   License in tools/fonts/OFL.txt.
 
