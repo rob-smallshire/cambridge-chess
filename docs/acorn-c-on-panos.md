@@ -47,13 +47,32 @@ causes apart (*Beebium*):
 ```c
 unsigned short a[8+1];                        /* compiles */
 unsigned short b[((unsigned char)0x08)+1];    /* never finishes */
+int c[(int)8];                                /* nor this */
 ```
 
-The compiler runs on with no output until ESCAPE stops it; after that, later compiles
+Any cast in any dimension does it. Pass 1 of the compiler follows a null pointer
+round and round with no check on its stack (*Beebium*, in the debugger), so a real
+machine should hang the same way. The compiler runs on with no output until ESCAPE
+stops it; after that, later compiles
 on the same machine seemed to hang too, so test a suspect on a fresh machine. Give
 array sizes plain constants: a program whose constants are written as
 `((word)0x0400)` needs a twin without the cast for its dimensions. (Measured by the
 CambZ project.)
+
+### "LLBE fails -- program failure in module pass2/Adump", with `!` or `==` in an initialiser
+
+```c
+char a = 1; int b = 80;           /* compiles */
+char c = (!0); int d = 80;        /* pass2/Adump/3 */
+char e = (1==1); int f = 80;      /* pass2/Adump/2 */
+int g = (!0); int h = 80;         /* fails too */
+char i = (!0);                    /* compiles, if it is the last initialised */
+```
+
+A static initialiser that is a constant expression using `!` or `==` makes pass 2
+fail when another initialised variable follows it. In a larger file the same fault
+was reported as `pass2/Stack`. So the 1980s favourite `#define TRUE (!FALSE)` breaks
+initialisers: define `TRUE` as `1`. (Measured by the CambZ project.)
 
 ## Things to know
 
