@@ -304,6 +304,7 @@ char buff[LINELEN];
   response_time = buff[0] ? atoi(buff) : DEF_TIME;
   ClrScreen(); PrintBoard(white,0,0,1);
   InitializeStats();
+  time0 = centisecs(); et0 = 0;
   ElapsedTime(1);
   GetOpenings();
 }

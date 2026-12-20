@@ -1,0 +1,28 @@
+CHESS by John Stanback, 1987: source for Panos
+
+You need Panos 1.4 on an Acorn 32016 Second Processor or Cambridge
+Co-Processor with 1 Mbyte, Acorn's 32000 C compiler installed, and an
+ADFS hard disc. With this disc in drive 0, type at the Panos prompt:
+
+   dfs::0.install
+   build
+   chess
+
+The first copies the source to adfs::0.$.chess and makes that the
+current directory; add, say, -dir adfs::0.$.games.chess to choose
+another, in a directory which exists. The second compiles and links,
+which takes under ten minutes. The third plays.
+
+chess-c  the variables, the main program and choosing a move
+moves-c  making, unmaking and listing moves
+think-c  scoring positions and searching
+ui-c     the commands, the display and the files
+scrn-c   screen, keyboard and clock: all that is special to Panos
+chess-h  what the modules share
+install-cmd copies all this to a hard disc
+build-cmd   compiles and links it
+chess-dat   the opening book
+mate4-dat   a sample position
+
+To check a build, "chess bench 3 mate4-dat" should end with
+   move g5f7  score 790  nodes 2258

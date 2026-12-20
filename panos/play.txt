@@ -1,0 +1,22 @@
+CHESS by John Stanback, 1987
+for Panos on the Acorn 32016 Second Processor
+
+With this disc in drive 0, type at the Panos prompt:
+
+   dfs::0.chess
+
+It first asks how many seconds to think about each move. RETURN gives
+the original 400 seconds, which is a long wait; 30 is a good start.
+
+Type moves as e2e4, and o-o or o-o-o to castle. Type help for the
+commands, and quit to leave. ESCAPE leaves at once, in mid-thought.
+
+A position to try: type get, then dfs::0.mate4-dat, then switch.
+With 300 seconds a move it finds and delivers mate, beginning g5f7.
+
+Games are saved and listed in the current directory unless you give
+a full name, such as dfs::1.mygame-dat. End the name with -dat.
+
+chess-rif   the program
+chess-dat   the opening book; keep it beside the program
+mate4-dat   the sample position

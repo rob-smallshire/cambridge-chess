@@ -1,80 +1,75 @@
 # Compiling C with Acorn's 32000 C compiler on Panos
 
 What we learned porting a 1987 Unix program to Panos 1.40 with the compiler
-which calls itself "cc version 1.6". The compiler accepts the C of Kernighan and
-Ritchie's first edition. The manual is Acorn's *32000 C Reference Manual*
-(July 1985).
+which calls itself "cc version 1.6". It takes the C of Kernighan and Ritchie's
+first edition. The manual is Acorn's *32000 C Reference Manual* (July 1985).
 
-Each entry says how we know:
-
-- **Measured**: we ran it, on Beebium's emulation of the 32016 Second Processor.
-  The programs are in `probes/`. None of this has been tried on a real machine.
-- **Reported**: another user of the same emulated system told us.
-- **Manual**: the reference manual says so and we have not checked.
+Unless an entry is marked otherwise we measured it, by running the programs in
+`probes/` on Beebium's emulation of the 32016 Second Processor. Nothing here has
+been tried on a real machine. *Manual* marks what we took from the manual
+without testing, and *Beebium* what that project's developers found.
 
 ## Faults in the compiler
 
-### An `unsigned short` passed as an argument is sign-extended (measured)
-
-A bare `unsigned short` variable given as an argument arrives as a negative
-`int` if its top bit is set:
+### An `unsigned short` is sign-extended as an argument and in a `switch`
 
 ```c
 unsigned short us;
 us = 0xFF00;
-show(us);              /* receives -256, not 65280 */
-show((int)us);         /* 65280 */
-show(us + 0);          /* 65280 */
-show(us & 0xFFFF);     /* 65280 */
+show(us);                       /* receives -256, not 65280 */
+switch (us) { case 0xFF00: }    /* never taken */
 ```
 
-Assignment, comparison, arithmetic, `>>` and `&` on the same variable were all
-right. **Cast it to `int` in the call**, `printf` included. See
-`probes/probe3.c`.
+The compiler widens the value with `MOVXWD`, which extends the sign, where it
+should use `MOVZWD` (*Beebium*, from the generated code). Assignment,
+comparison, arithmetic, `>>` and `&` are right.
 
-### `switch` on an `unsigned short` misses large cases (measured)
+**Cast it to `int`**, which cures both: `show((int)us)`, `switch ((int)us)`.
+Arguments to `printf` need it too. An `unsigned char` argument is passed
+correctly. See `probes/probe3.c`.
 
-With `mv` an `unsigned short` holding 0xFF00, `switch (mv)` did not take
-`case 0xFF00:`. It is probably the same sign extension, so `switch ((int)mv)`
-should avoid it, but we have not tested that. See `probes/probe3.c`.
+### "program failure in module pass 1 ... please submit a CSR"
 
-## Not faults, but surprises
+This is not a complaint about your program. The event numbers tell its two
+causes apart (*Beebium*):
 
-- **Plain `char` is unsigned** (measured): `c = 255; c < 0` is false. A `char`
-  cannot hold a -1 sentinel or a negative piece code.
-- **`-8 >> 1` is 2147483644** (measured, for a constant expression): the shift
-  is logical, not arithmetic. C allows either. Divide instead.
-- `int`, `long` and pointers are 32 bits, `short` is 16 (measured).
-- Division truncates towards zero: `-7/3` is -2 and `-7%3` is -1 (measured).
-- `rand()` gave values below 32768 (measured, a few calls).
-- There is no `enum` (manual; reported to stop the compiler), and no prototypes
-  or other ANSI syntax (reported).
-- `sizeof` may not be used in an array's dimension (manual).
-- `- =` with a space, and the old `=-`, are errors (manual).
-- Assignment of whole structures works (measured).
-- Calling a K&R function with fewer arguments than it declares does not upset
-  the stack (measured, 20,000 calls), so `printw(fmt,a,b,c,d)` is a workable
-  substitute for a variable argument list.
+- **`event 0 1 0`: out of memory.** Split the source. On a 1 MB machine our
+  program compiled up to about 47 KB in one file and failed at 51 KB; with 512 KB
+  the limit was below 27 KB. A 64 KB file of comments compiles, so it is the
+  program which counts and not the size of the file. That is more than 20 bytes
+  of memory for each byte of source.
+- **`event 1 8-...`: the disc is full**, or rather the compiler's `-tmp` file
+  could not grow because another file lies just after it on a DFS floppy.
+  Compile on an ADFS hard disc.
 
-## The library
+## Things to know
 
-- **Missing** (measured from the names in the library on disc 5): `time`,
-  `memset`, `memcpy`, `bzero`, `index`, `signal`.
-- There is no `string.h` or `stdlib.h` (reported). Functions returning `int`
-  need no declaration; declare `char *malloc();` and the like yourself.
-- `<assert.h>` and `<setjmp.h>` are on the disc as `ASSER-h` and `SETJM-h`, cut
-  short by the DFS's seven-character names. `#include <asser.h>` works
-  (reported).
-- `scanf`'s `%hd` works (measured).
-- `getchar()` waits for a whole line, which Panos echoes and lets the user edit
-  (measured).
-- `argc` and `argv` work, and `argv[0]` is the path as typed, without `-rif`
-  (measured).
+### The language
 
-### Cursor control needs `rawvdu:` (measured)
+- Plain `char` is unsigned: after `c = 255`, `c < 0` is false. A `char` cannot
+  hold a -1 sentinel.
+- `>>` on a negative `int` is a logical shift: `-8 >> 1` is 2147483644. C allows
+  it, but programs often assume otherwise. Divide instead.
+- `int`, `long` and pointers are 32 bits and `short` is 16.
+- Division truncates towards zero.
+- There are no prototypes, nor any other ANSI syntax.
+- A K&R function may be called with fewer arguments than it declares without
+  upsetting the stack, so `printw(fmt,a,b,c,d)` can stand in for a function with
+  a variable number of them.
 
-The standard output shows control characters instead of sending them:
-`putchar(22)` prints `[16]`. Open the raw device:
+### The library
+
+- It has no `time`, `memset`, `memcpy`, `bzero`, `index` or `signal`.
+- There is no `string.h` or `stdlib.h` (*Beebium*). Functions which return `int`
+  need no declaration. Declare `char *malloc();` and the like yourself.
+- `rand()` gave only values below 32768 in a few calls.
+- `getchar()` waits for a whole line, which Panos echoes and lets the user edit.
+- `argv[0]` is the program's path as typed, without `-rif`, so a program can find
+  a data file beside itself.
+
+**Control characters need `rawvdu:`.** Standard output shows them instead of
+sending them: `putchar(22)` prints `[16]`. Bytes 0, 10 and 13 go through the raw
+device unchanged:
 
 ```c
 vdu = fopen("rawvdu:", "w");
@@ -82,13 +77,9 @@ putc(31,vdu); putc(x,vdu); putc(y,vdu);    /* move the cursor */
 fflush(vdu);
 ```
 
-Bytes 0, 10 and 13 went through it unchanged. See `probes/probe4.c` and
-`probes/probe5.c`.
-
-### Telling the time (measured)
-
-Call the Panos procedure `BinaryTime`, which counts centiseconds. Panos's own
-procedures must be declared with `asm`:
+**The time** comes from the Panos procedure `BinaryTime`, in hundredths of a
+second. Panos's own procedures must be declared with `asm`. This one needs
+nothing more in the `link` command, and takes about 1.7 ms:
 
 ```c
 extern int BinaryTime() asm;
@@ -96,17 +87,38 @@ struct { unsigned int low, high; } now;
 BinaryTime(&now);      /* a negative result is an error */
 ```
 
-It needs no extra library in the `link` command. A call takes about 1.7 ms,
-since the clock is across the Tube.
+### The tools
 
-## Using the tools
+- `cc name` compiles `name-c`; `link name c,pas` makes `name-rif`. A C program
+  needs both libraries (*Beebium*).
+- **The linker ignores case, and Panos's library has many names.** Our `expand`
+  clashed with Panos's `Expand`: "makes unqualified reference to symbol which is
+  multiply defined". Rename yours.
+- The prompt comes back after a failure as after a success. Look at
+  `show var cli$resultcode`: `16_0` is success. A command file stops at the first
+  error by itself.
+- `-nodiags` made our program 2 KB smaller and no faster.
+- On a DFS floppy a name has at most seven characters.
 
-- `cc name` compiles `name-c`. Link with `link name c,pas`: C needs both
-  libraries (reported, and what we do).
-- **The prompt comes back after a failure as after a success.** Look at
-  `show var cli$resultcode`: `16_0` is success.
-- The linker ignores case in external names, so `Foo` and `foo` clash
-  (reported).
-- `cc -aof NAME` and `cc -error FILE` have no effect (reported).
-- A 200 KB DFS floppy is soon full. Copy the source to the hard disc and build
-  there.
+## Errata for the 32000 C Reference Manual
+
+Where the manual (Issue 1, July 1985) and cc 1.6 with its library disagree:
+
+| Section | The manual | What happens |
+|---|---|---|
+| 2.1 | `-aof name` names the object file | It has no effect: the file is named after the source |
+| 2.1 | `-error name` sends errors to a file | It has no effect: they go to the screen |
+| 2.1 | `-help` is an option | It prints only the version |
+| 4.4, `assert` | `#include <assert-h>` | The file is on the disc as `ASSER-h`. Use `<asser.h>` |
+| 4.4, `longjmp` | `#include <setjmp-h>` | The file is on the disc as `SETJM-h`. Use `<setjm.h>` |
+| 4.4, `log` | `<errno-h>` defines `EDOM` | There is no such file |
+| 4.3.2 | The mathematical functions listed do not include `tan` or `pow` | Both are there, and worked for the one value tried |
+| 3.2.3 | Structures can be assigned and passed as arguments | They can also be returned by a function |
+
+The two header names were cut short by the DFS's limit of seven characters.
+
+The manual is silent on the faults above, on the sign of `char` and on `>>`. These
+of its statements we checked, and they are right: `enum` is not allowed (3.3.1),
+`sizeof` is not allowed in an array's dimension (3.1.3), `+ =` with a space is an
+error (3.1.2), structure arguments are passed by value (3.2.3), `getenv` reads
+Panos's global variables, and `scanf` accepts `%hd`.

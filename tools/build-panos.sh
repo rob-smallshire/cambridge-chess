@@ -1,20 +1,22 @@
 #!/bin/sh
-# Build CHESS with Acorn's compiler, on an emulated BBC Micro with a 32016.
+# Build CHESS with Acorn's compiler, on an emulated BBC Micro with a 32016,
+# and make both discs in dist/. It does what the source disc's readme tells
+# its user to do: install to the hard disc, then build there.
 #
-#   tools/build-panos.sh            builds build/panos/chess-rif
-#   SPEED=1 tools/build-panos.sh    the same at a real machine's speed
+#   tools/build-panos.sh            at ten times a real machine's speed
+#   SPEED=1 tools/build-panos.sh    at a real machine's speed
 #
-# The machine is left running at the Panos prompt with the program and its
-# data in adfs::0.$.chess, the current directory. Stop it with
-# tools/console.sh stop.
+# The machine is left running at the Panos prompt, in adfs::0.$.chess. Stop it
+# with tools/console.sh stop.
 set -eu
 project_dirpath=$(cd "$(dirname "$0")/.." && pwd)
-console() { "$project_dirpath/tools/console.sh" "$@"; }
+cd "$project_dirpath"
+console() { tools/console.sh "$@"; }
 : "${SPEED:=10}"
 : "${BEEBIUM_DIRPATH:=$project_dirpath/../beebium}"
 : "${BEEBIUM_SERVER_FILEPATH:=$BEEBIUM_DIRPATH/build/src/server/beebium-server}"
-out_dirpath=$project_dirpath/build/panos
-mkdir -p "$project_dirpath/build/console" "$out_dirpath"
+floppy_filepath=build/console/default.ssd
+mkdir -p build/console build/panos
 
 # Run a Panos command; fail if it does. The prompt comes back either way.
 panos() {
@@ -23,29 +25,17 @@ panos() {
         echo "build-panos: failed: $1" >&2; exit 1; }
 }
 
+tools/make-discs.sh source
 console stop >/dev/null 2>&1 || true
-rm -f "$project_dirpath/build/console/default.ssd"
+cp dist/chess-source.ssd "$floppy_filepath"      # the console's own floppy
 console launch --preset model-b-plus-32016-copro \
-    --server "$BEEBIUM_SERVER_FILEPATH" -- --speed "$SPEED"
+    --server "$BEEBIUM_SERVER_FILEPATH" -- --speed "$SPEED" \
+    --floppy "0:$project_dirpath/$floppy_filepath"
 console run "*Panos" --prompt "->" --timeout 120
 panos "set date 20-dec-86 12:00"
-# the floppy holds 31 files of 7-character names; build on the hard disc
-modules="chess moves think ui scrn"
-sources=dfs::0.chess-h,dfs::0.chess-dat,dfs::0.mate4-dat
-objects=
-console put "$project_dirpath/src/chess.h" --as h.chess
-console put "$project_dirpath/original/chess.opn" --as d.chess
-console put "$project_dirpath/original/chess.001" --as d.mate4
-for module in $modules; do
-    console put "$project_dirpath/src/$module.c"
-    sources=$sources,dfs::0.$module-c
-    objects=$objects${objects:+,}$module
-done
-panos "create -dir adfs::0.\$.chess"
-panos "copy $sources -to adfs::0.\$.chess" 300
-panos "set dir adfs::0.\$.chess"
-for module in $modules; do panos "cc $module" 3000; done
-panos "link $objects c,pas" 1800
+panos "dfs::0.install" 600
+panos "build" 6000
 panos "copy chess-rif -to dfs::0" 300
-console get chess-rif --to "$out_dirpath"
-ls -l "$out_dirpath"
+console get chess-rif --to build/panos
+tools/make-discs.sh game
+ls -l dist

@@ -1,10 +1,9 @@
-$ . Build CHESS from source. Make the directory holding the source current,
-$ . for example with: set dir dfs::0   then type: build
-$ . It stops at the first error. The program is chess-rif; run it with: chess
+$ . Build CHESS from the source in the current directory, which should be
+$ . on a hard disc: install-cmd puts it there. It stops at the first error.
 $ cc chess
 $ cc moves
 $ cc think
 $ cc ui
 $ cc scrn
 $ link chess,moves,think,ui,scrn c,pas
-$ .echo CHESS is built. Type chess to play.
+$ .echo CHESS is built. Type: chess

@@ -206,7 +206,9 @@ FILE *fd;
 int c,j;
 char s[80],*p;
   BookSize = 0; BookDepth = 24; j = -1; c = '?';
-  if (batch || (fd = fopen(bookname,"r")) == NULL)
+  fd = NULL;
+  if (!batch && (fd = fopen(bookname,"r")) == NULL) fd = fopen(BOOKNAME,"r");
+  if (fd == NULL)
     {
       BookDepth = -1; return(0);
     }
