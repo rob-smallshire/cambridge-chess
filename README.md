@@ -196,8 +196,9 @@ git push --follow-tags
 
 The program is by John Stanback, with changes for BSD Unix by Rich Salz. The port to
 Panos was made in December 2026 by Dr Robert Smallshire and Claude Opus.
-The name on the title screen is drawn with Libre Baskerville, by the Libre Baskerville
-Project Authors, under the SIL Open Font License (`tools/fonts/OFL.txt`).
+The title screen is set in Libre Baskerville, by the Libre Baskerville Project Authors,
+under the SIL Open Font License (`tools/fonts/OFL.txt`). It is a revival of the type of
+John Baskerville, who became Printer to the University of Cambridge in 1758.
 
 The changes and additions made for the port are under the MIT licence: see `LICENSE`,
 which also says what it does not cover.
