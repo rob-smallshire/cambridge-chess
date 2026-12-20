@@ -39,6 +39,8 @@ With `chess-game.ssd` in drive 0:
 It asks for a response time in seconds. 30 is a good start: RETURN alone gives the
 original's 400, which is a long wait. See [How to play](#how-to-play).
 
+![A game in progress: Black's bishop has just retreated to d6](docs/images/game.png)
+
 ## Build it on Panos
 
 With `chess-source.ssd` in drive 0:
