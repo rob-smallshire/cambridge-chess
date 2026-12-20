@@ -22,16 +22,9 @@ All three are with the latest
 [release](https://github.com/rob-smallshire/cambridge-chess/releases).
 Both discs are 80-track, single-sided DFS. Each of the three has a `readme-txt`.
 
-In a build of Beebium which supports the 32016, the machine to choose is the preset
+In Beebium 0.27.0 or later, the machine to choose is the preset
 "Model B+, 32016 Copro (6 MHz)", which has Panos and the compiler on its hard disc.
-Put whichever disc you want in drive 0. To work from a command line instead, through
-Beebium's console, which has no window:
-
-```
-tools/console.sh launch --preset model-b-plus-32016-copro \
-    -- --speed 10 --floppy 0:/path/to/chess-game.ssd
-tools/console.sh run "*Panos" --prompt "->" --timeout 120
-```
+Put whichever disc you want in drive 0.
 
 At the `*` prompt type `*Panos`, and wait for the `->` prompt.
 
