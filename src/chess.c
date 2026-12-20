@@ -91,13 +91,15 @@ char *argv[];
   maxdepth = MAXDEPTH;
   strcpy(bookname,BOOKNAME);
 #ifndef HOST
+  graphic = true;
   /* the book is beside the program: dfs::0.chess has dfs::0.chess-dat */
   if (argc > 0 && strlen(argv[0]) < 70)
     {
       strcpy(bookname,argv[0]); strcat(bookname,"-dat");
     }
 #endif
-  if (argc > 1)
+  if (argc > 1 && strcmp(argv[1],"text") == 0) graphic = false;
+  else if (argc > 1)
     {
       batch = true;
       if (argc > 2) maxdepth = atoi(argv[2]);
@@ -106,7 +108,7 @@ char *argv[];
       if (strcmp(argv[1],"bench") == 0) Bench(argc > 3 ? argv[3] : "");
       else if (strcmp(argv[1],"play") == 0)
         SelfPlay(argc > 3 ? atoi(argv[3]) : 10);
-      else printf("usage: chess [bench depth [game] | play depth moves]\n");
+      else printf("usage: chess [text | bench depth [game] | play depth moves]\n");
       return(0);
     }
   initscr();
@@ -217,13 +219,13 @@ short i,alpha,beta,tempb,tempc;
   while (!timeout && Sdepth<maxdepth)
     {
       Sdepth++;
-      gotoXY(70,1); printw("%d ",Sdepth); ClrEoln();
+      gotoXY(panel+20,1); printw("%d ",Sdepth); ClrEoln();
       search(side,1,Sdepth,alpha,beta,prvar);
       if (root->score < alpha)
         search(side,1,Sdepth,-12000,alpha,prvar);
       if (root->score > beta && !(root->flags & exact))
         {
-          gotoXY(70,1); printw("%d+",Sdepth); ClrEoln();
+          gotoXY(panel+20,1); printw("%d+",Sdepth); ClrEoln();
           search(side,1,Sdepth,beta,12000,prvar);
         }
       beta = root->score+75;
@@ -235,23 +237,23 @@ short i,alpha,beta,tempb,tempc;
       MakeMove(side,root,&tempb,&tempc);
       algbrnot(root->f,root->t);
       PrintBoard(side,root->f,root->t,0);
-      gotoXY(50,16); printw("My move is: %s",mvstr1); ClrEoln();
+      gotoXY(panel,16); printw("My move is: %s",mvstr1); ClrEoln();
     }
   ElapsedTime(1);
-  gotoXY(18,23); printw("Nodes= %d",NodeCnt); ClrEoln();
-  gotoXY(18,24); printw("Nodes/Sec= %d",srate); ClrEoln();
-  gotoXY(50,13);
+  gotoXY(18,under); printw("Nodes= %d",NodeCnt); ClrEoln();
+  gotoXY(18,under+1); printw("Nodes/Sec= %d",srate); ClrEoln();
+  gotoXY(panel,13);
   if (root->flags & draw) printw("draw game!");
   if (root->score < -9000) printw("opponent will soon mate!");
   if (root->score > 9000)  printw("computer will soon mate!");
   if (root->score == -9999)
     {
-      gotoXY(50,13);
+      gotoXY(panel,13);
       printw("opponent mates!!"); mate = true;
     }
   if (root->score == 9998)
     {
-      gotoXY(50,13);
+      gotoXY(panel,13);
       printw("computer mates!!"); mate = true;
     }
   ClrEoln();

@@ -60,3 +60,14 @@ the emulated 32016 gave the same moves, scores and node counts for both position
 to depth 3, and for 60 plies of self-play at depth 2.
 
 The 32016 searches between 30 and 100 positions a second.
+
+## The graphical board
+
+- **`squares.c`** draws the board in MODE 0 by sending the VDU drivers of the BBC Micro
+  ordinary bytes through `rawvdu:`. A square is 6 characters by 3 (48 by 24 pixels).
+- **Pieces** are made of characters defined with VDU 23 as they are needed. With a second
+  processor all of 128 to 255 can be defined, which `probes/probe7.c` checks. All the
+  pieces on both colours of square need 288, so the one used longest ago is replaced.
+- **Shapes** are in `pieces.c`, which `tools/make-pieces.py` writes.
+- **Typing** is confined to a text window, so that a long line cannot run over the board.
+- **`chess text`** gives the original board. The search is not changed.

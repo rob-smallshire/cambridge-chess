@@ -19,7 +19,9 @@
 #endif
 
 /* scrn.c */
-extern int batch;
+extern int batch,graphic;
+extern int panel;       /* the column for text beside the board */
+extern int under;       /* the row for text under it */
 extern unsigned int centisecs();
 
 #define MAXPLY 40

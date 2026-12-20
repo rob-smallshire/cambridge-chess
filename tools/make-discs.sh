@@ -31,7 +31,7 @@ archive)
         disc mkdir "$image_filepath:$directory"
         disc set-datestamp "$image_filepath:$directory" "$stamp"
     done
-    for module in chess moves think ui scrn; do put "c.$module" "src/$module.c"; done
+    for module in chess moves think ui scrn squares pieces; do put "c.$module" "src/$module.c"; done
     put h.chess src/chess.h
     put cmd.build panos/build.cmd
     put txt.readme panos/econet.txt
@@ -41,7 +41,7 @@ archive)
     exit ;;
 source)
     disc create "$image_filepath" --title "CHESS SRC"
-    for module in chess moves think ui scrn; do add "c.$module" "src/$module.c"; done
+    for module in chess moves think ui scrn squares pieces; do add "c.$module" "src/$module.c"; done
     add h.chess src/chess.h
     add e.install panos/install.cmd
     add e.build panos/build.cmd

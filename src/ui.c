@@ -54,7 +54,7 @@ FILE *fd;
   ok=quit=false;
   while (!(ok || quit))
     {
-      readline(21,50,"Your move is? ",s,LINELEN);
+      readline(21,panel,"Your move is? ",s,LINELEN);
       player = opponent;
       VerifyMove(s,&ok);
       if (strcmp(s,"prt") == 0)
@@ -74,7 +74,7 @@ FILE *fd;
       if (strcmp(s,"hint") == 0)
         {
           algbrnot(prvar[2]>>8,prvar[2] & 0xFF);
-          gotoXY(50,13); printw("try %5s",mvstr1); ClrEoln();
+          gotoXY(panel,13); printw("try %5s",mvstr1); ClrEoln();
         }
       if (strcmp(s,"both") == 0)
         {
@@ -96,22 +96,22 @@ FILE *fd;
         }
       if (strcmp(s,"save") == 0)
         {
-	  readline(21,50,"file name?  ",fname,LINELEN);
+	  readline(21,panel,"file name?  ",fname,LINELEN);
           SaveGame(fname);
         }
       if (strcmp(s,"get") == 0)
         {
-	  readline(21,50,"file name?  ",fname,LINELEN);
+	  readline(21,panel,"file name?  ",fname,LINELEN);
           if (!GetGame(fname))
             {
-              gotoXY(50,13); printw("cannot open file"); ClrEoln();
+              gotoXY(panel,13); printw("cannot open file"); ClrEoln();
             }
           InitializeStats(); mate = false;
           PrintBoard(white,0,0,1);
         }
       if (strcmp(s,"time") == 0)
         {
-	  readline(21,50,"enter time:  ",fname,LINELEN);
+	  readline(21,panel,"enter time:  ",fname,LINELEN);
 	  response_time = atoi(fname);
         }
       if (strcmp(s,"undo") == 0 && GameCnt > 0)
@@ -278,7 +278,7 @@ short loc,i;
   if (fname[0] == '\0') strcpy(fname,GAMENAME);
   if ((fd = fopen(fname,"w")) == NULL)
     {
-      gotoXY(50,13); printw("cannot open file"); ClrEoln();
+      gotoXY(panel,13); printw("cannot open file"); ClrEoln();
       return(0);
     }
   fprintf(fd,"%d %d\n",castld[white],castld[black]);
@@ -308,12 +308,12 @@ int minute,second;
           et0 = 0; time0 = centisecs();
         }
       minute = et/60; second = (et - 60*minute);
-      if (player == computer) gotoXY(50,18); else gotoXY(50,23);
+      if (player == computer) gotoXY(panel,18); else gotoXY(panel,23);
       printw("%d:%d",minute,second); ClrEoln();
       if (et > 0) srate = NodeCnt/et; else srate = 0;
       if (post)
         {
-          gotoXY(18,24); printw("Nodes/Sec= %d",srate); ClrEoln();
+          gotoXY(18,under+1); printw("Nodes/Sec= %d",srate); ClrEoln();
         }
     }
   return(0);
@@ -325,22 +325,24 @@ struct leaf *node;
 {
 short d,e,ply;
   d = 4; ply = 1;
-  gotoXY(60,d); printw("%6d  ",node->score);
+  gotoXY(panel+10,d); printw("%6d  ",node->score);
   while (prvar[ply] > 0)
     {
       algbrnot(prvar[ply]>>8,prvar[ply] & 0x00FF);
-      gotoXY(50,d); printw("%5s",mvstr1);
+      gotoXY(panel,d); printw("%5s",mvstr1);
       ply++; d++;
     }
   e = d;
   while (d < lpost)
     {
-      gotoXY(50,d++); ClrEoln();
+      gotoXY(panel,d++); ClrEoln();
     }
   lpost = e;
   refresh();
 }
 
+
+static short markf = -1, markt = -1;    /* the squares of the last move */
 
 DrawPiece(loc)
 short loc;
@@ -348,50 +350,72 @@ short loc;
 short r,c; char x;
   if (reverse) r = 7-row[loc]; else r = row[loc];
   if (reverse) c = 7-col[loc]; else c = col[loc];
+  if (graphic)
+    {
+      drawsquare(7-r,c,color[loc] == black ? board[loc]+6 : board[loc],
+                 loc == markf || loc == markt);
+      return(0);
+    }
   if (color[loc] == black) x = '*'; else x = ' ';
   gotoXY(5+5*c,4+2*(7-r)); printw("%c%c",x,px[board[loc]]," ");
+  return(0);
 }
 
+
+/* The edge of the board, and the names of the rows and columns. */
+
+DrawEdge()
+{
+short i,z;
+
+  if (graphic)
+    {
+      drawframe();
+      for (i = 0; i < 8; i++)
+        {
+          gotoXY(1,3+3*i); printw("%c",rx[reverse ? i : 7-i]);
+          gotoXY(6+6*i,27); printw("%c",cx[reverse ? 7-i : i]);
+        }
+      return(0);
+    }
+  i = 2;
+  gotoXY(3,++i);
+  printw("|----|----|----|----|----|----|----|----|");
+  while (i<19)
+    {
+      gotoXY(1,++i);
+      if (reverse) z = (i/2)-1; else z = 10-(i/2);
+      printw("%d |    |    |    |    |    |    |    |    |",z);
+      gotoXY(3,++i);
+      printw("|----|----|----|----|----|----|----|----|");
+    }
+  gotoXY(3,20);
+  if (reverse) printw("   h    g    f    e    d    c    b    a");
+          else printw("   a    b    c    d    e    f    g    h");
+  return(0);
+}
+
+
+/*
+    Show the board: all of it if flag is set, or else after side's move from
+    f to t. Every square is considered, because a pawn taken en passant is
+    on neither, but only those which have changed are sent to the screen.
+*/
 
 PrintBoard(side,f,t,flag)
 short side,f,t,flag;
 {
-short i,l,c,z; 
+short l,c;
 
+  if (batch) return(0);
   if (side == white) c = 0; else c = 56;
-  if (flag)
-    {
-      i = 2;
-      gotoXY(3,++i);
-      printw("|----|----|----|----|----|----|----|----|");
-      while (i<19)
-        {
-          gotoXY(1,++i);
-          if (reverse) z = (i/2)-1; else z = 10-(i/2);
-          printw("%d |    |    |    |    |    |    |    |    |",z);
-          gotoXY(3,++i);
-          printw("|----|----|----|----|----|----|----|----|");
-        }
-      gotoXY(3,20);
-      if (reverse) printw("   h    g    f    e    d    c    b    a");
-              else printw("   a    b    c    d    e    f    g    h");
-      for (l = 0; l < 64; l++) DrawPiece(l);
-    }
-  else if (f == 255)
-    {
-      DrawPiece(c+4); DrawPiece(c+6);
-      DrawPiece(c+7); DrawPiece(c+5);
-    }
-  else if (t == 255)
-    {
-      DrawPiece(c+4); DrawPiece(c+2);
-      DrawPiece(c); DrawPiece(c+3);
-    }
-  else
-    {
-      DrawPiece(f); DrawPiece(t);
-    }
+  if (flag) { DrawEdge(); markf = markt = -1; }
+  else if (f == 255) { markf = c+4; markt = c+6; }
+  else if (t == 255) { markf = c+4; markt = c+2; }
+  else { markf = f; markt = t; }
+  for (l = 0; l < 64; l++) DrawPiece(l);
   refresh();
+  return(0);
 }
 
 
@@ -404,9 +428,9 @@ char s[LINELEN];
   a = white;
   do
   {
-    gotoXY(50,2); printw(".    Exit to Main");
-    gotoXY(50,3); printw("#    Clear Board");
-    readline(5,49,"Piece & location: ",s,LINELEN);
+    gotoXY(panel,2); printw(".    Exit to Main");
+    gotoXY(panel,3); printw("#    Clear Board");
+    readline(5,panel-1,"Piece & location: ",s,LINELEN);
     if (s[0] == '#')
       {
         for (loc = 0; loc < 64; loc++)

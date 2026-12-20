@@ -85,8 +85,11 @@ programs.
 
 ## How to play
 
-You are White, at the bottom, and move first. Black's pieces are marked `*`, and `N`
-is a knight. Type each move or command at `Your move is?` and press RETURN. Use small
+The board is drawn in MODE 0, and black lines mark the squares of the last move. Start
+the game with `chess text` for a board of letters instead: there Black's pieces are marked
+`*`, and `N` is a knight.
+
+You are White, at the bottom, and move first. Type each move or command at `Your move is?` and press RETURN. Use small
 letters: capitals are not understood.
 
 ### Moves

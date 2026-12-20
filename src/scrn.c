@@ -14,7 +14,7 @@
 
 #include <stdio.h>
 
-#define ROWS 24
+#define ROWS 32         /* the most there can be */
 #define COLS 79         /* never write column 80, which would scroll */
 #define INVERSE 0x80    /* added to a character to show it in inverse */
 #define UNKNOWN 1       /* a cell whose contents on the screen are not known */
@@ -28,10 +28,15 @@ extern int BinaryTime() asm;
 #endif
 
 int batch;              /* true if there is to be no display */
+int graphic;            /* true to draw the board in MODE 0, see squares.c */
+int panel = 50, under = 23;     /* where text goes, beside and under it */
+FILE *vduout;
 
 static unsigned char want[ROWS][COLS], shown[ROWS][COLS], dirty[ROWS];
 static int cury, curx, attr, inverse;
-static FILE *vdu;
+static int rows = 24;
+
+#define vdu vduout
 
 
 static goxy(y,x)
@@ -58,6 +63,17 @@ int on;
 #endif
   return(0);
 }
+
+
+#ifndef HOST
+static cursor(on)
+int on;
+{
+  register int i;
+  putc(23,vdu); putc(1,vdu); putc(on,vdu);
+  for (i = 0; i < 7; i++) putc(0,vdu);
+}
+#endif
 
 
 /*
@@ -106,7 +122,7 @@ long a,b,c,d;
     if (*p == '\n') { cury++; curx = 0; }
     else
       {
-        if (cury >= 0 && cury < ROWS && curx >= 0 && curx < COLS)
+        if (cury >= 0 && cury < rows && curx >= 0 && curx < COLS)
           {
             want[cury][curx] = (*p & 0x7F) | attr;
             dirty[cury] = 1;
@@ -120,7 +136,7 @@ long a,b,c,d;
 clrtoeol()
 {
   register int x;
-  if (batch || cury < 0 || cury >= ROWS) return(0);
+  if (batch || cury < 0 || cury >= rows) return(0);
   for (x = curx; x < COLS; x++) want[cury][x] = ' ';
   dirty[cury] = 1;
   return(0);
@@ -137,12 +153,13 @@ clear()
 #else
   putc(12,vdu);
 #endif
-  for (y = 0; y < ROWS; y++)
+  for (y = 0; y < rows; y++)
     {
       for (x = 0; x < COLS; x++) want[y][x] = shown[y][x] = ' ';
       dirty[y] = 0;
     }
   cury = curx = 0;
+  if (graphic) newsquares();
   return(0);
 }
 
@@ -153,7 +170,7 @@ refresh()
   int y;
 
   if (batch) return(0);
-  for (y = 0; y < ROWS; y++)
+  for (y = 0; y < rows; y++)
     if (dirty[y])
       {
         at = -1;
@@ -185,7 +202,9 @@ initscr()
 #endif
   if (batch) return(0);
 #ifndef HOST
-  putc(22,vdu); putc(3,vdu);      /* MODE 3: 80 columns by 25 lines */
+  putc(22,vdu); putc(graphic ? 0 : 3,vdu);  /* 80 columns, 32 or 25 lines */
+  if (graphic) { rows = 32; panel = 53; under = 29; }
+  cursor(0);
 #endif
   return(clear());
 }
@@ -194,9 +213,10 @@ initscr()
 endwin()
 {
   if (batch) return(0);
-  colour(0); goxy(ROWS-1,0);
+  colour(0); goxy(rows-1,0);
   fflush(vdu);
 #ifndef HOST
+  cursor(1);
   fclose(vdu);
 #endif
   return(0);
@@ -207,6 +227,10 @@ endwin()
     Ask for a line at row y, column x (from 1), and put at most size-1
     characters of it in s. The line is read by the operating system, with
     its own echo and editing. At the end of the input s is "quit".
+
+    A text window two rows high keeps a long line from running on over the
+    board. The system scrolls it at the end of a second row, so afterwards
+    all of it is drawn again.
 */
 
 readline(y,x,prompt,s,size)
@@ -218,7 +242,16 @@ char *prompt,*s;
   move(y-1,x-1);
   standout(); printw("%s",(long)prompt); standend();
   clrtoeol(); refresh();
-  if (!batch) { goxy(cury,curx); fflush(vdu); }
+  if (!batch)
+    {
+#ifdef HOST
+      goxy(cury,curx);
+#else
+      putc(28,vdu); putc(x-1,vdu); putc(y,vdu); putc(COLS-1,vdu); putc(y-1,vdu);
+      goxy(0,curx-x+1); cursor(1);
+#endif
+      fflush(vdu);
+    }
   n = 0;
   while ((c = getchar()) != EOF && c != '\n' && c != '\r')
     if (n < size-1) s[n++] = c;
@@ -226,9 +259,18 @@ char *prompt,*s;
   if (c == EOF && n == 0) strcpy(s,"quit");
   if (!batch)
     {
+#ifndef HOST
+      putc(26,vdu); cursor(0);
+#endif
       /* what was typed is on the screen, though it was not sent from here */
-      for (n = curx; n < COLS; n++) shown[cury][n] = UNKNOWN;
-      clrtoeol(); refresh();
+      for (n = x-1; n < COLS; n++)
+        {
+          shown[y-1][n] = UNKNOWN;
+          if (y < rows) shown[y][n] = UNKNOWN;
+        }
+      clrtoeol();
+      if (y < rows) dirty[y] = 1;
+      refresh();
     }
   return(0);
 }

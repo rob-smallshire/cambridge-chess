@@ -57,6 +57,9 @@ causes apart (*Beebium*):
   upsetting the stack, so `printw(fmt,a,b,c,d)` can stand in for a function with
   a variable number of them.
 
+- An initialiser over 32767 in an array of `unsigned short` gives `Warning: Trunction at
+  line N`. The values seemed to be right: a table of pictures stored so drew correctly.
+
 ### The library
 
 - It has no `time`, `memset`, `memcpy`, `bzero`, `index` or `signal`.

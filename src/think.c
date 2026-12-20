@@ -592,7 +592,7 @@ struct leaf *node;
       if (ply == 1 && post)
         {
           algbrnot(node->f,node->t);
-          gotoXY(50,2); printw("%5s",mvstr1,' '); ClrEoln();
+          gotoXY(panel,2); printw("%5s",mvstr1,' '); ClrEoln();
         }
       if ((node->flags & exact) == 0)
       {

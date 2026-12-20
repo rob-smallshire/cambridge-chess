@@ -18,6 +18,8 @@ moves-c  making, unmaking and listing moves
 think-c  scoring positions and searching
 ui-c     the commands, the display and the files
 scrn-c   screen, keyboard and clock: all that is special to Panos
+squares-c  the graphical board
+pieces-c   the shapes of the pieces
 chess-h  what the modules share
 install-cmd copies all this to a hard disc
 build-cmd   compiles and links it
