@@ -1,5 +1,7 @@
 # Cambridge Chess: Stanback's chess program for Acorn Panos
 
+![The title screen: King's College Chapel by moonlight, behind a chessboard](docs/images/title.png)
+
 John Stanback's chess program of 1987, from which GNU Chess grew, running under
 Panos on Acorn's 32016 Second Processor for the BBC Micro.
 
