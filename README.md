@@ -91,35 +91,39 @@ letters: capitals are not understood.
 
 ### Moves
 
-| | |
-|---|---|
-| `e2e4` | move from one square to another, captures included |
-| `nf3`, `pe4` | the same by piece and destination, if only one such piece can go there |
-| `o-o`, `o-o-o` | castle on the king's or the queen's side (the letter o, not zero) |
-| `a7a8` | a pawn reaching the last rank always becomes a queen |
+|                |                                                                        |
+|----------------|------------------------------------------------------------------------|
+| `e2e4`         | move from one square to another, captures included                     |
+| `nf3`, `pe4`   | the same by piece and destination, if only one such piece can go there |
+| `o-o`, `o-o-o` | castle on the king's or the queen's side (the letter o, not zero)      |
+| `a7a8`         | a pawn reaching the last rank always becomes a queen                   |
 
 If a move is not legal, or is mistyped, it simply asks again.
 
 ### Commands
 
-| | |
-|---|---|
-| `quit` | leave the game. It does not ask, or save |
-| `switch` | change sides. The computer then moves for the side you had, so type it first of all to play Black |
-| `go` | pass: the computer moves again |
-| `both` | the computer plays both sides. Only ESCAPE stops it |
-| `undo` | take back one move. Type it twice to take back the computer's reply and your own |
-| `hint` | suggest a move. It means nothing (`a1a1`) just after a move from the opening book |
-| `time` | change the response time |
-| `post` | show or hide the line of play the computer is considering, and its score |
-| `reverse` | turn the board round |
-| `redraw` | draw the screen again |
-| `set` | set up a position, as below |
-| `save`, `get` | save a game, or load one |
-| `list` | write the moves so far to the file `chess-lis` |
-| `help` | list the commands |
+|               |                                                                                                   |
+|---------------|---------------------------------------------------------------------------------------------------|
+| `quit`        | leave the game. It does not ask, or save                                                          |
+| `switch`      | change sides. The computer then moves for the side you had, so type it first of all to play Black |
+| `go`          | pass: the computer moves again                                                                    |
+| `both`        | the computer plays both sides. Only ESCAPE stops it                                               |
+| `undo`        | take back one move. Type it twice to take back the computer's reply and your own                  |
+| `hint`        | suggest a move. It means nothing (`a1a1`) just after a move from the opening book                 |
+| `time`        | change the response time                                                                          |
+| `post`        | show or hide the line of play the computer is considering, and its score                          |
+| `reverse`     | turn the board round                                                                              |
+| `redraw`      | draw the screen again                                                                             |
+| `set`         | set up a position, as below                                                                       |
+| `save`, `get` | save a game, or load one                                                                          |
+| `list`        | write the moves so far to the file `chess-lis`                                                    |
+| `help`        | list the commands                                                                                 |
 
 ESCAPE abandons the game at once, even while the computer is thinking.
+
+**Answer 30 when it asks for the response time.** That is seconds for each of the
+computer's moves, and makes a reasonable game on a 32016. RETURN alone gives 400, nearly
+seven minutes a move. To change it during a game, type `time`.
 
 The response time is a target. The computer may take up to three times as long over a
 difficult move, and replies at once from its opening book. While it thinks, the number
