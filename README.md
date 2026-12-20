@@ -5,7 +5,7 @@
 John Stanback's chess program of 1987, from which GNU Chess grew, running under
 Panos on Acorn's 32016 Second Processor for the BBC Micro.
 
-It has been run only on an emulator, Beebium, and not yet on a real machine.
+It was developed on an emulator, Beebium, and also runs on real hardware.
 
 ## What you need
 
