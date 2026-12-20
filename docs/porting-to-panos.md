@@ -105,9 +105,9 @@ the curses calls it made (`move`, `printw`, `clrtoeol`, `refresh`, `standout`, .
 - It keeps the screen as it should be and as it is, and `refresh` sends only the
   difference. Every byte crosses the Tube and is drawn by a 2 MHz 6502, so this
   matters more than on a terminal.
-- Input is a line at a time from `getchar()`: Panos echoes and edits the line itself,
-  so a program cannot read single keys this way. A text window (VDU 28) keeps the echo
-  in its place.
+- Chess reads a line at a time from `getchar()`: Panos echoes and edits the line
+  itself, and a text window (VDU 28) keeps the echo in its place. For single keys,
+  unechoed, use `rawkb:` or OSBYTE 129 (see `acorn-c-on-panos.md`).
 - The clock is the Panos procedure `BinaryTime`, in centiseconds:
 
   ```c

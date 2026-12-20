@@ -127,6 +127,13 @@ everything, and its floppy) is kept in `$BEEBIUM_CONSOLE_DIRPATH`, which
   program's own prompt, but a full-screen program never prints a clean prompt. Give
   such a program a batch mode (see the porting guide) and drive its screen with
   `tools/screen.py`.
+- **`--prompt` matches only at the very end of the output.** For a program to signal
+  "ready", print the word with no newline and `fflush`. Conversely, end a program's
+  output with a newline: Panos's `->` is not recognised after other text on its line.
+- **Single keys**, cursor and function keys included, cannot be typed with `run`, which
+  types lines. Press them with the Python client by keyboard matrix position, as the
+  CambZ project's `tools/press.py` does. Hold a key for about 0.01 real seconds at
+  speed 10: 0.1 s is a whole emulated second, long enough for the MOS to auto-repeat.
 - **Stop what you start.** A server left running goes on emulating. Leave servers you
   did not start alone: they may be another session's.
 

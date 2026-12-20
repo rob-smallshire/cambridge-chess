@@ -66,7 +66,8 @@ causes apart (*Beebium*):
 - There is no `string.h` or `stdlib.h` (*Beebium*). Functions which return `int`
   need no declaration. Declare `char *malloc();` and the like yourself.
 - `rand()` gave only values below 32768 in a few calls.
-- `getchar()` waits for a whole line, which Panos echoes and lets the user edit.
+- `getchar()` waits for a whole line, which Panos echoes and lets the user edit. For
+  single keys see below.
 - `argv[0]` is the program's path as typed, without `-rif`, so a program can find
   a data file beside itself.
 
@@ -89,6 +90,32 @@ extern int BinaryTime() asm;
 struct { unsigned int low, high; } now;
 BinaryTime(&now);      /* a negative result is an error */
 ```
+
+**Single keys, without echo or RETURN**, can be read in two ways (measured by the
+CambZ project, on Beebium at speed 10; see its `docs/keyboard-on-panos.md`):
+
+- **The device `rawkb:`.** `fopen("rawkb:","r")` and `getc` return each key at once,
+  not echoed: RETURN is 13. `getchar()` from the ordinary keyboard still works after.
+- **The host's OSBYTE calls**, through the Panos procedure `OSByte`, whose results come
+  before its arguments:
+
+  ```c
+  extern int OSByte() asm;
+  unsigned int r1, r2; int cbit;
+  OSByte(&r1, &r2, &cbit, a, x, y);     /* OSBYTE a with X=x, Y=y */
+  ```
+
+  | Call | Result |
+  |---|---|
+  | `128, 255, 0` | `r1` is the number of keys waiting |
+  | `129, cs & 255, cs >> 8` | waits up to `cs` centiseconds: `r1` the key and `r2` 0, or `r2` 255 if none came |
+  | `4, 1, 0` | cursor keys give 136 to 139 (left, right, down, up) and COPY 135; `4, 0, 0` restores |
+  | `225, 128, 0` | function keys give 128 (f0) upwards; `225, 1, 0` restores |
+  | `229, 1, 0` | ESCAPE gives 27 instead of stopping the program; `229, 0, 0` restores |
+
+  Restore what you change before the program ends. What ESCAPE does without `229` has
+  not been measured. An OSBYTE that returns two values puts the 6502's X in `r1` and Y
+  in `r2`.
 
 ### The tools
 
