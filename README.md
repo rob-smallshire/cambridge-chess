@@ -38,14 +38,8 @@ With `chess-game.ssd` in drive 0:
 -> dfs::0.chess
 ```
 
-1. It asks for a response time in seconds. 30 is a good start: RETURN alone gives
-   the original's 400, which is a long wait.
-2. You are White, at the bottom. Type moves as `e2e4`, and castle with `o-o` or
-   `o-o-o`.
-3. `help` lists the other commands, among them `switch` to change sides, `undo`,
-   `hint`, `save` and `get`. `quit` leaves.
-
-ESCAPE abandons the game at once, even while it is thinking.
+It asks for a response time in seconds. 30 is a good start: RETURN alone gives the
+original's 400, which is a long wait. See [How to play](#how-to-play).
 
 ## Build it on Panos
 
@@ -89,6 +83,73 @@ on for its other types, unlike DFS where it is `c.chess`. The archive is laid ou
 suit. Its files have the RISC OS type Text, which is what Panos gives every file, even
 programs.
 
+## How to play
+
+You are White, at the bottom, and move first. Black's pieces are marked `*`, and `N`
+is a knight. Type each move or command at `Your move is?` and press RETURN. Use small
+letters: capitals are not understood.
+
+### Moves
+
+| | |
+|---|---|
+| `e2e4` | move from one square to another, captures included |
+| `nf3`, `pe4` | the same by piece and destination, if only one such piece can go there |
+| `o-o`, `o-o-o` | castle on the king's or the queen's side (the letter o, not zero) |
+| `a7a8` | a pawn reaching the last rank always becomes a queen |
+
+If a move is not legal, or is mistyped, it simply asks again.
+
+### Commands
+
+| | |
+|---|---|
+| `quit` | leave the game. It does not ask, or save |
+| `switch` | change sides. The computer then moves for the side you had, so type it first of all to play Black |
+| `go` | pass: the computer moves again |
+| `both` | the computer plays both sides. Only ESCAPE stops it |
+| `undo` | take back one move. Type it twice to take back the computer's reply and your own |
+| `hint` | suggest a move. It means nothing (`a1a1`) just after a move from the opening book |
+| `time` | change the response time |
+| `post` | show or hide the line of play the computer is considering, and its score |
+| `reverse` | turn the board round |
+| `redraw` | draw the screen again |
+| `set` | set up a position, as below |
+| `save`, `get` | save a game, or load one |
+| `list` | write the moves so far to the file `chess-lis` |
+| `help` | list the commands |
+
+ESCAPE abandons the game at once, even while the computer is thinking.
+
+The response time is a target. The computer may take up to three times as long over a
+difficult move, and replies at once from its opening book. While it thinks, the number
+at the top right is how many moves ahead it is looking.
+
+### Saving a game
+
+`save` and `get` ask for a file name. End it with `-dat`, as in `mygame-dat`; RETURN
+alone means `game-dat`. An existing file of that name is replaced without warning. Files
+go in Panos's current directory unless you give a full name:
+
+- `dfs::0.mygame-dat` is on the floppy in drive 0;
+- `nfs:&.mygame-dat` is in your own directory on an Econet file server.
+
+The sample position is `mate4-dat`. Type `get`, its name (`dfs::0.mate4-dat` from the
+game disc), then `switch`. With 300 seconds a move the computer mates in four,
+beginning `g5f7`.
+
+### Setting up a position
+
+After `set`, type a piece and its square, such as `ke1` or `pa7`. The pieces are `k`,
+`q`, `r`, `b`, `n` and `p`, and any other letter empties the square. You start by placing
+White's; `c` changes to the other colour and back. `#` clears the board and `.` finishes.
+
+### What it does not do
+
+- It does not recognise stalemate.
+- `undo` does not turn a promoted pawn back into a pawn, or restore one taken *en
+  passant*.
+
 ## Build it from this repository
 
 `tools/build-panos.sh` does all of that on an emulated machine and makes the discs and
@@ -111,3 +172,14 @@ with 32016 support, in `../beebium` or where `BEEBIUM_DIRPATH` says.
 | `tools/build-panos.sh` | builds the program on an emulated machine and makes the discs and the archive |
 | `tools/make-discs.sh` | makes the discs and the archive; needs `oaknut-disc` from PyPI |
 | `Makefile` | builds the same source on a modern machine, for testing |
+
+## Credits and licence
+
+The program is by John Stanback, with changes for BSD Unix by Rich Salz. The port to
+Panos was made in December 2026.
+
+The 1987 posting has no licence. Steven J. Edwards, who ported the program in 1993, wrote
+that it had been "generously released into the public domain". See
+`original/PROVENANCE.md`. Panos and the C compiler are Acorn's and are not included, but
+the prebuilt game contains parts of their run-time libraries, as any program linked with
+them does.
