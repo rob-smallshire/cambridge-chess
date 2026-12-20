@@ -196,6 +196,7 @@ What a build script needs, in Panos 1.40:
 | `create -dir name -force` | make a directory |
 | `set dir adfs::0.$.chess` | change the current directory |
 | `set date 20-dec-86 12:00` | set the clock (Panos shows a 2026 date as hex) |
+| `delete dfs::0.*-c -noconfirm` | delete files; without `-noconfirm` it asks Y/N for each, which stalls a script |
 | `show var cli$resultcode` | the last command's result: `16_0` is success |
 | `name` | run the command file `name-cmd`, which stops at its first error (`build` runs `build-cmd`) |
 

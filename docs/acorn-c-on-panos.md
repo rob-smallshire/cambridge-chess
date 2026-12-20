@@ -42,6 +42,19 @@ causes apart (*Beebium*):
   could not grow because another file lies just after it on a DFS floppy.
   Compile on an ADFS hard disc.
 
+### A cast in an array's dimension makes the compiler hang
+
+```c
+unsigned short a[8+1];                        /* compiles */
+unsigned short b[((unsigned char)0x08)+1];    /* never finishes */
+```
+
+The compiler runs on with no output until ESCAPE stops it; after that, later compiles
+on the same machine seemed to hang too, so test a suspect on a fresh machine. Give
+array sizes plain constants: a program whose constants are written as
+`((word)0x0400)` needs a twin without the cast for its dimensions. (Measured by the
+CambZ project.)
+
 ## Things to know
 
 ### The language
