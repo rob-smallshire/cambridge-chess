@@ -178,6 +178,15 @@ git push --follow-tags
 `make` builds the same source for a modern machine, for testing. Run it in
 `original/`, where its opening book is: `../build/chess-host`.
 
+## Porting other programs
+
+What this port taught us about Panos, Acorn's C compiler and the tools that drive
+them is in [Notes on the Acorn 32016 Second Processor](https://github.com/rob-smallshire/acorn-32016-notes). It covers the
+compiler's faults and their workarounds, the method used here as a guide to porting
+another C program, driving Panos from a script or an AI agent with Beebium, and
+making DFS floppies and Econet archives. The small programs that tested the
+compiler are there too.
+
 ## What is here
 
 | | |
@@ -186,12 +195,6 @@ git push --follow-tags
 | `src/` | the port |
 | `panos/` | the command files and readmes for the discs and the archive |
 | `PORTING.md` | what was changed and why |
-| `docs/porting-to-panos.md` | how to port another C program to Panos in the same way: start here |
-| `docs/driving-panos-from-an-agent.md` | Beebium and its console: building and testing in Panos from scripts or an AI agent |
-| `docs/acorn-files-and-discs.md` | Panos file names, DFS floppies, oaknut's `disc` tool, and the Econet archive |
-| `docs/acorn-c-on-panos.md` | lessons about Acorn's C compiler, and errata for its manual |
-| `docs/bbc-graphics-from-panos.md` | drawing with the BBC Micro's VDU drivers from C: the board and the title screen |
-| `probes/` | the small programs which taught us them |
 | `tools/build-panos.sh` | builds the program on an emulated machine and makes the discs and the archive |
 | `pyproject.toml` | the Python tools which do this, for `uv` |
 | `.bumpversion.toml` | where the version is kept; `src/version.h` gives it to the program |

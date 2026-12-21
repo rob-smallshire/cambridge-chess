@@ -1,6 +1,6 @@
 This licence covers the work done in 2026 to port John Stanback's chess program
 to Acorn Panos: the changes to his source in src/, the new source files there,
-and the tools, probes, documentation, command files and artwork.
+and the tools, documentation, command files and artwork.
 
 It does not cover, and the authors of the port cannot license:
 

@@ -17,7 +17,8 @@ modules. These are the changes.
   `Expand`. `chess.opn` is `chess-dat`, `chess.001` is `mate4-dat`, `chess.lst` is
   `chess-lis`, and a game saved with no name is `game-dat`.
 - `bzero` and `memset` became `clear64`, and the arguments affected by the
-  compiler's `unsigned short` fault have casts. See `docs/acorn-c-on-panos.md`.
+  compiler's `unsigned short` fault have casts. See the
+  [notes on Acorn's C compiler](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/c/compiler-faults.md).
 
 ## Faults in the 1987 program, corrected
 
@@ -66,7 +67,8 @@ The 32016 searches between 30 and 100 positions a second.
 - **`squares.c`** draws the board in MODE 0 by sending the VDU drivers of the BBC Micro
   ordinary bytes through `rawvdu:`. A square is 6 characters by 3 (48 by 24 pixels).
 - **Pieces** are made of characters defined with VDU 23 as they are needed. With a second
-  processor all of 128 to 255 can be defined, which `probes/probe7.c` checks. All the
+  processor all of 128 to 255 can be defined, which
+  [`probe7.c`](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/probes/probe7.c) checks. All the
   pieces on both colours of square need 288, so the one used longest ago is replaced.
 - **Shapes** are in `pieces.c`, which `tools/make-pieces.py` writes.
 - **Typing** is confined to a text window, so that a long line cannot run over the board.
