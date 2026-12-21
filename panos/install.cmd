@@ -2,7 +2,7 @@ $ .key Dir[adfs::0.$.chess]
 $ . Copy the source of CHESS from the floppy in drive 0 to a hard disc.
 $ .    install                         copies it to adfs::0.$.chess
 $ .    install -dir adfs::0.$.games    or to another directory
-$ create -dir <Dir> -force
+$ create -dir <Dir>
 $ copy dfs::0.*-c,dfs::0.*-h,dfs::0.*-dat -to <Dir> -force
 $ copy dfs::0.build-cmd,dfs::0.readme-txt -to <Dir> -force
 $ set dir <Dir>
