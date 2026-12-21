@@ -124,6 +124,23 @@ fail when another initialised variable follows it. In a larger file the same fau
 was reported as `pass2/Stack`. So the 1980s favourite `#define TRUE (!FALSE)` breaks
 initialisers: define `TRUE` as `1`. (Measured by the CambZ project.)
 
+### The preprocessor expands `#define` lines that `#ifndef` skips
+
+```c
+#define GET_CH panos_get_ch
+...
+#ifndef GET_CH
+#define GET_CH getchar      /* skipped, but expanded all the same */
+#endif
+```
+
+cpp expands macros in a `#define` line even inside a skipped region, so the skipped
+line became `#define panos_get_ch getchar`. As `getchar` is a function-like macro in
+`stdio.h`, used there without its arguments, the compile stopped with "number of
+macro actual parameters does not agree with definition". A `#define` that may be
+skipped must not name a function-like macro without its arguments; CambZ wrote a
+function, `default_get_ch`, to name instead. (CambZ project.)
+
 ## Things to know
 
 ### The language
@@ -197,10 +214,16 @@ CambZ project, on Beebium at speed 10; see its `docs/keyboard-on-panos.md`):
   | `4, 1, 0` | cursor keys give 136 to 139 (left, right, down, up) and COPY 135; `4, 0, 0` restores |
   | `225, 128, 0` | function keys give 128 (f0) upwards; `225, 1, 0` restores |
   | `229, 1, 0` | ESCAPE gives 27 instead of stopping the program; `229, 0, 0` restores |
+  | `134, 0, 0` | `r1` the text cursor's column and `r2` its row, counted from the text window's corner |
 
-  Restore what you change before the program ends. What ESCAPE does without `229` has
-  not been measured. An OSBYTE that returns two values puts the 6502's X in `r1` and Y
-  in `r2`.
+  Restore what you change before the program ends. An OSBYTE that returns two values
+  puts the 6502's X in `r1` and Y in `r2`.
+- **Without `229, 1`, ESCAPE ends the program**, even while it waits in OSBYTE 129:
+  no 27 comes back. Panos prints "+++ Fatal event: Escape / Detected by module Event"
+  and leaves the screen as it was, with any VDU 28 text window and the OSBYTE 4 and
+  225 settings still in force. CambZ sets `229, 1` while it runs and restores it at
+  exit. The alternative a C program can call is `DeclareEventHandler` (Panos
+  Programmer's Reference Manual, chapter 12), which we have not tried.
 
 ### The tools
 

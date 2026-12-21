@@ -105,7 +105,9 @@ everything, and its floppy) is kept in `$BEEBIUM_CONSOLE_DIRPATH`, which
   1 error detected
   ```
 - **ESCAPE stops a running program** (`console escape`); Panos says
-  `Fatal event: Escape` and returns to its prompt.
+  `Fatal event: Escape` and returns to its prompt. It does not tidy up: a text
+  window or keyboard setting the program made stays in force
+  ([acorn-c-on-panos.md](acorn-c-on-panos.md)).
 - **After a plain Break, `*Panos` may answer `No!`**, because ADFS has kept Panos's
   current directory. Type `*DIR` first, or use `break --ctrl` for a full reset.
 - **Panos's prompt is `->`.** The MOS's is `*`. After `launch`, the machine is at
