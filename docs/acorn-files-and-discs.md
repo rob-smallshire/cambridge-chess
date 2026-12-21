@@ -69,6 +69,11 @@ DFS's limits shape the project:
   works: `set dir dfs::0` then `cc x`; `set var C$include "A0:$.PanosLib,dfs::0"`; or
   `#include "dfs::0.h.defs"`. The chess build avoids it by building in the directory
   holding the source.
+- **A command file must not share its leaf name with a file the program loads.** DFS
+  keeps them apart only by directory letter. When `e.dejavu`, a command file, ran a
+  program that loaded `d.dejavu`, every later command file failed with "Channel" from
+  the host's DFS. Chess has `e.install` and `e.build` beside `d.chess`, so it is safe.
+  (CambZ project.)
 
 ## Dates
 

@@ -260,6 +260,20 @@ CambZ's `PORTING.md`, section "Acorn's C library and the Tube", has the full
 account. Chess reads its 9,500-byte opening book with `getc`; at that rate the book
 would take about 8.5 s of its start-up, though we have not timed it.
 
+### `fopen` of a disc file fails in a program run from a command file
+
+A program typed at the Panos prompt opens its files; the same program run from a
+command file does not. Panos's tidying up after the failed open frees a field of its
+own that it never set (*Beebium*, traced in the coprocessor debugger). Depending on
+what that memory holds, `fopen` either returns `NULL` quietly, or Panos prints
+"Panic: Store.SystemDeallocate fails" and the machine drops to the BBC Micro's `*`
+prompt. A program that may be started from a command file must do without streams
+for its files. It should read a file whole with `GetFileInformation` and `LoadFile`,
+and write one with `SaveFile(name, strlen(name), (unsigned)length, buffer)`
+(Programmer's Reference Manual 7.10), which replaces any file of that name. Chess is
+started by typing `chess`, so its `getc` reads work; a play script would break them.
+(CambZ project; its `PORTING.md` has the details.)
+
 ### The tools
 
 - `cc name` compiles `name-c`; `link name c,pas` makes `name-rif`. A C program

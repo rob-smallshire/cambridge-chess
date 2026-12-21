@@ -174,6 +174,10 @@ $ .echo CHESS is built. Type: chess
   temporary file cannot grow past the next file on a DFS disc ("event 1 8").
   On Econet it works, but took 17 minutes against under 10.
 - The output is `chess-rif`, run by typing `chess`.
+- **Don't run the program from a command file** if it opens files with `fopen`: there
+  `fopen` fails, or Panos panics ([acorn-c-on-panos.md](acorn-c-on-panos.md)). And
+  don't give a command file the leaf name of a file the program loads
+  ([acorn-files-and-discs.md](acorn-files-and-discs.md)).
 
 ## Step 6: compile it in Panos, and compare
 
