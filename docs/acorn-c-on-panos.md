@@ -225,6 +225,41 @@ CambZ project, on Beebium at speed 10; see its `docs/keyboard-on-panos.md`):
   exit. The alternative a C program can call is `DeclareEventHandler` (Panos
   Programmer's Reference Manual, chapter 12), which we have not tried.
 
+### Acorn's C library and the Tube are slow; Panos's library is faster
+
+Measured by the CambZ project on Beebium at real speed, on a machine the console did
+not start (see the timing note at the end):
+
+- **Reading a file with `fread` or `getc` takes about 0.9 ms a byte**, 1.1 KB/s:
+  12.3 s for a 13.6 KB file on a DFS floppy. Asking `fread` for the whole file at
+  once, for single bytes or for 1 KB blocks made no difference. It is probably one
+  OSBGET for each byte (not traced).
+- **Panos's `LoadFile`** (Programmer's Reference Manual 7.9) loads the whole file with
+  one OSFILE on the host, as Panos's `copy` does: 2.7 s for the same file, about 5
+  KB/s, which is the floppy's own speed. A Panos `STRING` is passed as its characters
+  and then its length, and a negative result is an error:
+
+  ```c
+  extern int LoadFile() asm;
+  r = LoadFile(name, strlen(name), size, buffer);
+  ```
+
+  `BlockRead` and `SBlockRead` (6.17 and 6.22) read blocks from a stream; untried.
+- **Screen output is one OSWRCH a byte across the Tube** however it is written:
+  `putc`, an `fwrite` of a large block, or Panos's stream calls. Each VDU byte costs
+  the 6502 about 0.1 ms, more for a character printed in MODE 0 (*Beebium*). The two
+  processors do not overlap, though: the host waits while the 32016 works out the
+  next bytes. CambZ's title, 24 KB of VDU 23 and printed codes stored compressed,
+  took 17.5 s when it was expanded and sent a byte at a time, and no less in 1 KB
+  `fwrite`s. Expanded into memory first and sent with one `fwrite`, it took 4.8 s.
+  So work out a large picture before you send any of it.
+- **Time on a machine the console did not start.** The console's serial copy
+  holds output to 0.5 ms a byte, which doubled CambZ's first figure.
+
+CambZ's `PORTING.md`, section "Acorn's C library and the Tube", has the full
+account. Chess reads its 9,500-byte opening book with `getc`; at that rate the book
+would take about 8.5 s of its start-up, though we have not timed it.
+
 ### The tools
 
 - `cc name` compiles `name-c`; `link name c,pas` makes `name-rif`. A C program

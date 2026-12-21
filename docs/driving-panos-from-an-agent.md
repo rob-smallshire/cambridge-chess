@@ -115,9 +115,10 @@ everything, and its floppy) is kept in `$BEEBIUM_CONSOLE_DIRPATH`, which
 - **One command at a time, and one machine per directory.** Two background jobs
   driving the same machine, or a test started while a build ran, stopped the build.
   Run long jobs one after another, and `stop` the machine before launching another.
-- **Output arrives through the serial port**, as the MOS's `*FX3` copy, at 960 bytes
-  a second. That is plenty for compiler messages, but it holds back a program that
-  draws: anything measured, or photographed for its speed, should be run without it
+- **Output arrives through the serial port**, as the MOS's `*FX3` copy, at 19200
+  baud: about 1,900 bytes a second, or 0.5 ms a byte, against the 0.2 ms the machine
+  alone takes for a VDU byte. That is plenty for compiler messages, but it holds back
+  a program that draws, and every byte of a VDU sequence waits for the line: anything measured, or photographed for its speed, should be run without it
   (see `tools/screen.py`, below). The console keeps the copy turned on even though
   Panos and each program turn it off.
 - **Only text written through OSWRCH is seen.** Graphics, and anything a program
