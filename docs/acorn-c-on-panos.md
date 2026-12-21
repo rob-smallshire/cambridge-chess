@@ -46,11 +46,21 @@ them, with the pass 2 faults below and signed right shifts, and `fix-acorn-c.py`
 the casts. Run on chess before its fix, `fix-acorn-c.py --dry-run` found exactly the
 two faulty comparisons.
 
-### A cast of an `unsigned short` to `short` does nothing
+### A narrowing cast does nothing
 
-With `us = 0xFFFF`, `(int)(short)us` is 65535 and `(short)us / 2` is 32767. Only
-storing into a `short` variable extends the sign. Assign to a `short` first, or use
-`(((int)us & 0xFFFF) ^ 0x8000) - 0x8000`. (CambZ project.)
+No cast to a narrower type truncates or extends anything, whether its result is a
+condition or a value. With `us = 0xFFFF`, `(int)(short)us` is 65535 and
+`(short)us / 2` is 32767. With `g = 256` (an `unsigned short`), `r = 0x1234` and
+`i = 0x11234` (both `int`), `(unsigned char)g` is 256, `(unsigned char)r + 1` is
+`0x1235`, `(unsigned short)i` is 70196, and `if ((unsigned char)g == 0)` is false.
+Only storing into a `char` or `short` variable narrows the value.
+
+Mask instead: `(unsigned char)(e & 0xFF)`, `(unsigned short)(e & 0xFFFF)`, and for a
+signed 16-bit value `(((int)e & 0xFFFF) ^ 0x8000) - 0x8000`. Or assign to a variable
+of the narrow type first. Look out for `(unsigned char)(x >> 8)` and for
+`(short)(a + b)` relied on to wrap at 16 bits. `fix-acorn-c.py` adds the masks where
+the operand is wider and not already masked or a constant that fits. Chess has no
+narrowing casts. (CambZ project.)
 
 ### Constructs that make pass 2 fail
 
