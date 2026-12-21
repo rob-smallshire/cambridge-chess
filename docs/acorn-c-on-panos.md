@@ -11,22 +11,52 @@ without testing, and *Beebium* what that project's developers found.
 
 ## Faults in the compiler
 
-### An `unsigned short` is sign-extended as an argument and in a `switch`
+### An `unsigned short` is sign-extended as an argument, in a `switch`, and in a condition
 
 ```c
 unsigned short us;
 us = 0xFF00;
 show(us);                       /* receives -256, not 65280 */
 switch (us) { case 0xFF00: }    /* never taken */
+if (us == 0xFF00) ...           /* false */
+if (us > 0) ...                 /* false */
+show(us == 0xFF00);             /* 1: right, as a value */
 ```
 
 The compiler widens the value with `MOVXWD`, which extends the sign, where it
-should use `MOVZWD` (*Beebium*, from the generated code). Assignment,
-comparison, arithmetic, `>>` and `&` are right.
+should use `MOVZWD` (*Beebium*, from the generated code). Only values of `0x8000`
+and above are affected. A comparison is wrong as the condition of `if`, `while`,
+`for` or `&&`, but right where its result is used as a value, which is why
+`probes/probe3.c` missed it (the CambZ project found it). Two unsigned shorts
+compared with each other agree, as both are extended alike. Assignment, arithmetic,
+`>>` and `&` are right.
 
-**Cast it to `int`**, which cures both: `show((int)us)`, `switch ((int)us)`.
-Arguments to `printf` need it too. An `unsigned char` argument is passed
-correctly. See `probes/probe3.c`.
+**Cast it to `int`**, which cures all of them: `show((int)us)`, `switch ((int)us)`,
+`if ((int)us > 0)`. Arguments to `printf` need it too. An `unsigned char` argument is
+passed correctly. Chess stores a castle as `0xFF00`, and `prvar[ply] > 0` stopped its
+line of play at one until it had the cast.
+
+### A cast of an `unsigned short` to `short` does nothing
+
+With `us = 0xFFFF`, `(int)(short)us` is 65535 and `(short)us / 2` is 32767. Only
+storing into a `short` variable extends the sign. Assign to a `short` first, or use
+`(((int)us & 0xFFFF) ^ 0x8000) - 0x8000`. (CambZ project.)
+
+### Constructs that make pass 2 fail
+
+These give "LLBE fails -- program failure in module pass2/...", or "Heap failure --
+Cannot extend heap". All were found by the CambZ project, whose `PORTING.md` has the
+rewrites it used:
+
+| Construct | Message | Instead |
+|---|---|---|
+| the value of `n++` or `n--` on an `unsigned short`: `c = n--`, `while (n--)`, `a[i]++` as an operand | `pass2/Amap` | `while (n != 0) { --n; ... }`; `--n`, and `n--` as a statement, are right, as is `n++` on a `short` or through a pointer |
+| a constant `/` or `%` with an unsigned side: `((unsigned short)6)/3`, `((unsigned)6)%3` | `pass2/C-op` | a plain constant; the same division at run time is right |
+| a call straight through an array of function pointers: `(*t[i])()` | `pass2/Not in use`, `Register not claimed`, or heap failure | `{ proc_ptr f = t[i]; (*f)(x); }` |
+
+After one of these, or the hang below, later compiles on the same machine may fail
+strangely ("internal error", heap failure, or a hang), so try each suspect on a
+fresh machine.
 
 ### "program failure in module pass 1 ... please submit a CSR"
 
@@ -98,6 +128,8 @@ initialisers: define `TRUE` as `1`. (Measured by the CambZ project.)
 - There is no `string.h` or `stdlib.h` (*Beebium*). Functions which return `int`
   need no declaration. Declare `char *malloc();` and the like yourself.
 - `rand()` gave only values below 32768 in a few calls.
+- `printf`'s `%lX` prints a decimal number and a letter X: `%06lX` of `0xC5F` gives
+  `003167X` (CambZ).
 - `getchar()` waits for a whole line, which Panos echoes and lets the user edit. For
   single keys see below.
 - `argv[0]` is the program's path as typed, without `-rif`, so a program can find
@@ -155,7 +187,15 @@ CambZ project, on Beebium at speed 10; see its `docs/keyboard-on-panos.md`):
   needs both libraries (*Beebium*).
 - **The linker ignores case, and Panos's library has many names.** Our `expand`
   clashed with Panos's `Expand`: "makes unqualified reference to symbol which is
-  multiply defined". Rename yours.
+  multiply defined". Rename yours. Others found: `Stop`, `Name`, `FileName`,
+  `Allocate`, `Deallocate`, `Call` and `OSByte` (CambZ, which renames with
+  `#define`).
+- **Module names clash too.** The library has modules `File` and `IO`; CambZ's
+  `file.c` and `io.c` displaced them, and the link failed with "no definition found
+  for code symbol FindInput". Name modules distinctively.
+- **A module with only data cannot refer to other modules**: "Fatal error: unused
+  link table entries in module ...". A table of pointers to other modules'
+  functions needs one function in its module, which can do nothing. (CambZ.)
 - The prompt comes back after a failure as after a success. Look at
   `show var cli$resultcode`: `16_0` is success. A command file stops at the first
   error by itself.
