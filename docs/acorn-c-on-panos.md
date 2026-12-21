@@ -27,8 +27,10 @@ The compiler widens the value with `MOVXWD`, which extends the sign, where it
 should use `MOVZWD` (*Beebium*, from the generated code). Only values of `0x8000`
 and above are affected. A comparison is wrong as the condition of `if`, `while`,
 `for` or `&&`, but right where its result is used as a value, which is why
-`probes/probe3.c` missed it (the CambZ project found it). Two unsigned shorts
-compared with each other agree, as both are extended alike. A `return` of an
+`probes/probe3.c` missed it (the CambZ project found it). Two unsigned short
+variables compared with each other agree, as both are extended alike, but a constant
+cast to one does not: with `us = 0xFFFF`, `if (us != (unsigned short)0xFFFF)` is
+true, as the constant is folded to 65535 and the variable extended to -1. A `return` of an
 unsigned short from a function returning `int` is extended too; one declared to
 return `unsigned short` is safe where its callers see the declaration (*Beebium*).
 Assignment, arithmetic, `>>`, `&`, `if (us)`, `!us` and array indexing are right.
