@@ -80,9 +80,12 @@ Go through `acorn-c-on-panos.md` against the program. The usual changes:
   { ... }
   ```
 
-- **`unsigned short` is sign-extended** when passed or switched on. Cast to `(int)` at
-  every such argument and `switch`. This fault gives wrong answers, not crashes; only
-  the comparison with the host finds it.
+- **`unsigned short` is sign-extended** when passed, switched on, compared in a
+  condition or returned as an `int`. Cast to `(int)` at every such place. **A narrowing
+  cast does nothing**: `(unsigned char)(x >> 8)` keeps all of `x >> 8`, so mask
+  instead. These faults give wrong answers, not crashes; only the comparison with the
+  host finds them, and CambZ's `fix-acorn-c.py` finds most of them
+  ([acorn-c-on-panos.md](acorn-c-on-panos.md)).
 - **`char` is unsigned** and **`>>` of a negative number is a logical shift.**
 - **The library is thin**: no `memset`, `memcpy`, `bzero`, `index`, `time`, `signal`,
   no `string.h` or `stdlib.h`. Write the few needed (chess's `clear64`), and declare
@@ -239,7 +242,8 @@ depend on it.
 
 1. `original/` committed, with provenance and licence.
 2. Host build with `-std=gnu89`, sanitizers and `-DHOST`; batch mode; known answer.
-3. K&R C; `(int)` casts on `unsigned short` arguments and switches; no missing
+3. K&R C; `(int)` casts on `unsigned short` arguments, switches and conditions;
+   masks instead of narrowing casts; no missing
    library functions; no name clashes; short file names.
 4. `scrn.c` or equivalent on `rawvdu:` and `BinaryTime`.
 5. Modules of 20 KB or so, with one shared header.
