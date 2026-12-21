@@ -274,7 +274,7 @@ ShowDepth()
 short ply;
   if (!post) return(0);
   printf("depth %d  score %d  nodes %d ",Sdepth,root->score,NodeCnt);
-  for (ply = 1; ply < MAXPLY && prvar[ply] > 0; ply++)
+  for (ply = 1; ply < MAXPLY && (int)prvar[ply] > 0; ply++)
     {
       algbrnot(prvar[ply]>>8,prvar[ply] & 0x00FF);
       printf(" %s",mvstr1);

@@ -326,7 +326,7 @@ struct leaf *node;
 short d,e,ply;
   d = 4; ply = 1;
   gotoXY(panel+10,d); printw("%6d  ",node->score);
-  while (prvar[ply] > 0)
+  while ((int)prvar[ply] > 0)
     {
       algbrnot(prvar[ply]>>8,prvar[ply] & 0x00FF);
       gotoXY(panel,d); printw("%5s",mvstr1);
