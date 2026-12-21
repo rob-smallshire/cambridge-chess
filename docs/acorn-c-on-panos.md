@@ -28,13 +28,21 @@ should use `MOVZWD` (*Beebium*, from the generated code). Only values of `0x8000
 and above are affected. A comparison is wrong as the condition of `if`, `while`,
 `for` or `&&`, but right where its result is used as a value, which is why
 `probes/probe3.c` missed it (the CambZ project found it). Two unsigned shorts
-compared with each other agree, as both are extended alike. Assignment, arithmetic,
-`>>` and `&` are right.
+compared with each other agree, as both are extended alike. A `return` of an
+unsigned short from a function returning `int` is extended too; one declared to
+return `unsigned short` is safe where its callers see the declaration (*Beebium*).
+Assignment, arithmetic, `>>`, `&`, `if (us)`, `!us` and array indexing are right.
 
 **Cast it to `int`**, which cures all of them: `show((int)us)`, `switch ((int)us)`,
 `if ((int)us > 0)`. Arguments to `printf` need it too. An `unsigned char` argument is
 passed correctly. Chess stores a castle as `0xFF00`, and `prvar[ply] > 0` stopped its
 line of play at one until it had the cast.
+
+The CambZ project wrote two tools that find these places from clang's syntax tree of
+the host build (compiled with `-std=gnu89 -funsigned-char`): `audit-acorn-c.py` lists
+them, with the pass 2 faults below and signed right shifts, and `fix-acorn-c.py` adds
+the casts. Run on chess before its fix, `fix-acorn-c.py --dry-run` found exactly the
+two faulty comparisons.
 
 ### A cast of an `unsigned short` to `short` does nothing
 
@@ -129,7 +137,8 @@ initialisers: define `TRUE` as `1`. (Measured by the CambZ project.)
   need no declaration. Declare `char *malloc();` and the like yourself.
 - `rand()` gave only values below 32768 in a few calls.
 - `printf`'s `%lX` prints a decimal number and a letter X: `%06lX` of `0xC5F` gives
-  `003167X` (CambZ).
+  `003167X`. `%lx` is right but in capitals (`C5F`), as is `%x`; `%ld` and `%04X` are
+  right (CambZ).
 - `getchar()` waits for a whole line, which Panos echoes and lets the user edit. For
   single keys see below.
 - `argv[0]` is the program's path as typed, without `-rif`, so a program can find
