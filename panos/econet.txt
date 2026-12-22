@@ -1,6 +1,6 @@
 CAMBRIDGE CHESS, by John Stanback, 1987
 for Panos on the Acorn 32016 Second Processor, from an Econet server
-Version 2026.1
+Version 2026.2
 
 This directory has the game, ready to play, and its source. Log on,
 start Panos, and make this directory the current one. If it is at the
