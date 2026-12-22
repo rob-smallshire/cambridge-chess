@@ -45,6 +45,20 @@ struct leaf *node,*xnode;
 }
 
  
+/* Whether s is written as a move: e2e4, ne4 (a piece and a square), o-o or o-o-o. */
+
+looks_like_move(s)
+char s[];
+{
+  if (s[0] == 'o' && s[1] == '-') return(true);
+  if (s[0] >= 'a' && s[0] <= 'h' && s[1] >= '1' && s[1] <= '8') return(true);
+  if ((s[0] == 'p' || s[0] == 'n' || s[0] == 'b' || s[0] == 'r' ||
+       s[0] == 'q' || s[0] == 'k') &&
+      s[1] >= 'a' && s[1] <= 'h' && s[2] >= '1' && s[2] <= '8') return(true);
+  return(false);
+}
+
+
 input_command()
 {
 short ok,i,f,t;
@@ -56,7 +70,12 @@ FILE *fd;
     {
       readline(21,panel,"Your move is? ",s,LINELEN);
       player = opponent;
-      VerifyMove(s,&ok);
+      /* After mate the original took moves for the winner, with no reply. */
+      if (!mate) VerifyMove(s,&ok);
+      else if (looks_like_move(s))
+        {
+          gotoXY(panel,14); printw("game over: undo, get, quit"); ClrEoln();
+        }
       if (strcmp(s,"prt") == 0)
         {
           ClrScreen();  PrintBoard(white,0,0,1);
@@ -107,6 +126,7 @@ FILE *fd;
               gotoXY(panel,13); printw("cannot open file"); ClrEoln();
             }
           InitializeStats(); mate = false;
+          gotoXY(panel,14); ClrEoln();
           PrintBoard(white,0,0,1);
         }
       if (strcmp(s,"time") == 0)
@@ -125,6 +145,7 @@ FILE *fd;
               board[t] = GamePc[GameCnt]; color[t] = GameClr[GameCnt];
             }
           ok = mate = false;
+          gotoXY(panel,13); ClrEoln(); gotoXY(panel,14); ClrEoln();
           GameCnt--;
           PrintBoard(white,0,0,1);
           InitializeStats();
