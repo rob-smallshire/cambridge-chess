@@ -146,6 +146,7 @@ FILE *fd;
             }
           ok = mate = false;
           gotoXY(panel,13); ClrEoln(); gotoXY(panel,14); ClrEoln();
+          gotoXY(panel,16); ClrEoln();
           GameCnt--;
           PrintBoard(white,0,0,1);
           InitializeStats();
