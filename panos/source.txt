@@ -1,5 +1,5 @@
 CAMBRIDGE CHESS, by John Stanback, 1987: source for Panos
-Version 2026.2
+Version 2026.3
 
 You need Panos 1.4 on an Acorn 32016 Second Processor or Cambridge
 Co-Processor with 1 Mbyte, Acorn's 32000 C compiler installed, and an
