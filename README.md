@@ -155,7 +155,7 @@ White's; `c` changes to the other colour and back. `#` clears the board and `.` 
 
 - It does not recognise stalemate.
 - `undo` does not turn a promoted pawn back into a pawn, or restore one taken *en
-  passant*. It cannot take back the first move of a game.
+  passant*.
 
 ## Build it from this repository
 

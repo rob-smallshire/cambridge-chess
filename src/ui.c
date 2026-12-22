@@ -134,7 +134,7 @@ FILE *fd;
 	  readline(21,panel,"enter time:  ",fname,LINELEN);
 	  response_time = atoi(fname);
         }
-      if (strcmp(s,"undo") == 0 && GameCnt > 0)
+      if (strcmp(s,"undo") == 0 && GameCnt >= 0)
         {
           f = GameList[GameCnt]>>8; t = GameList[GameCnt] & 0xFF;
           if (f == 255 || t == 255) castle(GameClr[GameCnt],f,t,2,&ok);

@@ -36,6 +36,7 @@ modules. These are the changes.
 - After the player mated the computer, the player's moves were still taken, and
   the computer never answered. A move is now refused with "game over"; `undo`,
   `get` and `quit` still work.
+- `undo` could not take back the first move of a game, or the first after `get`.
 - The search adds its moves to the game's list, and could run off the end of it.
   The arrays indexed by ply had 30 entries but nothing kept the search, its
   extensions and its captures within them. They are larger, and the search stops
@@ -49,8 +50,7 @@ modules. These are the changes.
 - The evaluation and the search, with their move ordering. `CaptureSearch` records
   the capture after the best one as its "killer", which looks like a slip but
   affects only the order in which moves are tried.
-- `undo` does not restore a pawn that promoted or was taken *en passant*, and
-  cannot take back the first move of a game or of a loaded one.
+- `undo` does not restore a pawn that promoted or was taken *en passant*.
 - Stalemate is not recognised.
 - The time control can stop a search before it has tried the best move. With 60
   seconds a move the sample position's mate is found but then missed; with 300 it
