@@ -11,6 +11,7 @@
 set -eu
 project_dirpath=$(cd "$(dirname "$0")/.." && pwd)
 cd "$project_dirpath"
+. tools/names.sh
 console() { tools/console.sh "$@"; }
 : "${SPEED:=10}"
 floppy_filepath=build/console/default.ssd
@@ -23,9 +24,10 @@ panos() {
         echo "build-panos: failed: $1" >&2; exit 1; }
 }
 
+rm -rf dist        # discs of earlier versions would be published with these
 tools/make-discs.sh source
 console stop >/dev/null 2>&1 || true
-cp dist/chess-source.ssd "$floppy_filepath"      # the console's own floppy
+cp "dist/$source_filename" "$floppy_filepath"      # the console's own floppy
 console launch --preset model-b-plus-32016-copro -- --speed "$SPEED" \
     --floppy "0:$project_dirpath/$floppy_filepath"
 console run "*Panos" --prompt "->" --timeout 120

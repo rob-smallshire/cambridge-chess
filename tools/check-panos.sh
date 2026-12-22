@@ -6,11 +6,12 @@
 set -eu
 project_dirpath=$(cd "$(dirname "$0")/.." && pwd)
 cd "$project_dirpath"
+. tools/names.sh
 : "${SPEED:=10}"
 console() { tools/console.sh "$@"; }
 console stop >/dev/null 2>&1 || true
 mkdir -p build/console
-cp dist/chess-game.ssd build/console/default.ssd
+cp "dist/$game_filename" build/console/default.ssd
 console launch --preset model-b-plus-32016-copro -- --speed "$SPEED" \
     --floppy "0:$project_dirpath/build/console/default.ssd"
 trap 'console stop >/dev/null 2>&1 || true' EXIT

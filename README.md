@@ -13,13 +13,15 @@ Workstation, though we haven't tried.
 
 - A BBC Micro with a 32016 Second Processor and 1 MB of memory, or an emulation
   of one, running Panos 1.40. The game has not been tried with less memory.
-- To play: `chess-game.ssd`.
-- To build: `chess-source.ssd`, an ADFS hard disc, and Acorn's 32000 C
-  compiler installed in Panos.
-- To do either without any drives, from an Econet file server: `chess.zip`.
+- To play: the game disc, `cambridge-chess-<version>.ssd`.
+- To build: the source disc, `cambridge-chess-source-<version>.ssd`, an ADFS hard
+  disc, and Acorn's 32000 C compiler installed in Panos.
+- To do either without any drives, from an Econet file server:
+  `cambridge-chess-<version>.zip`.
 
 All three are with the latest
-[release](https://github.com/rob-smallshire/cambridge-chess/releases).
+[release](https://github.com/rob-smallshire/cambridge-chess/releases/latest).
+`<version>` is the release's, with `_` for `.`: `2026_2` for 2026.2.
 Both discs are 80-track, single-sided DFS. Each of the three has a `readme-txt`.
 
 In Beebium 0.27.0 or later, the machine to choose is the preset
@@ -30,7 +32,7 @@ At the `*` prompt type `*Panos`, and wait for the `->` prompt.
 
 ## Play the prebuilt game
 
-With `chess-game.ssd` in drive 0:
+With the game disc in drive 0:
 
 ```
 -> dfs::0.chess
@@ -43,7 +45,7 @@ original's 400, which is a long wait. See [How to play](#how-to-play).
 
 ## Build it on Panos
 
-With `chess-source.ssd` in drive 0:
+With the source disc in drive 0:
 
 ```
 -> dfs::0.install
@@ -63,7 +65,7 @@ end with `move g5f7  score 790  nodes 2258` and the time taken.
 
 ## Play and build from an Econet file server
 
-`chess.zip` has both the prebuilt game and the source, for a 32016 with no
+The zip has both the prebuilt game and the source, for a 32016 with no
 drives of its own whose Panos comes from the file server. Copy it to the server and
 unpack it there with SparkFS, SparkPlug or another archiver which keeps Acorn file
 information. It makes one directory, `Chess`. If that is at the root of the server,

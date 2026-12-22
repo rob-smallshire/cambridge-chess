@@ -1,16 +1,21 @@
 #!/bin/sh
 # Make the discs and the archive in dist/ with oaknut's disc tool, which uv installs.
 #
-#   tools/make-discs.sh source    chess-source.ssd, from src, original and panos
-#   tools/make-discs.sh game      chess-game.ssd, with build/panos/chess-rif
-#   tools/make-discs.sh archive   chess.zip, both, for an Econet file server
+#   tools/make-discs.sh source    the source disc, from src, original and panos
+#   tools/make-discs.sh game      the game disc, with build/panos/chess-rif
+#   tools/make-discs.sh archive   both, for an Econet file server
+#
+# tools/names.sh gives their names, such as cambridge-chess-2026_2.ssd.
 set -eu
 cd "$(dirname "$0")/.."
+. tools/names.sh
 mkdir -p dist
 disc() { uv run --quiet --locked disc "$@"; }
 case $1 in
-archive) image_filepath=dist/chess.zip ;;
-*) image_filepath=dist/chess-$1.ssd ;;
+archive) image_filepath=dist/$archive_filename ;;
+source) image_filepath=dist/$source_filename ;;
+game) image_filepath=dist/$game_filename ;;
+*) echo "make-discs: source, game or archive" >&2; exit 1 ;;
 esac
 rm -f "$image_filepath"
 

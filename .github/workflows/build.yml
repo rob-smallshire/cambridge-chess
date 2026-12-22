@@ -54,10 +54,7 @@ jobs:
         if: always()
         with:
           name: cambridge-chess
-          path: |
-            dist/chess-game.ssd
-            dist/chess-source.ssd
-            dist/chess.zip
+          path: dist/
 
       - uses: actions/upload-artifact@v7
         if: always()
@@ -87,12 +84,13 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          cat > notes.md <<'NOTES'
+          version=$(echo "${TAG#v}" | tr . _)
+          cat > notes.md <<NOTES
           John Stanback's chess program of 1987, for Panos on Acorn's 32016 Second Processor.
 
-          - `chess-game.ssd`: the game, ready to play, on a DFS floppy
-          - `chess-source.ssd`: the source, to build with Acorn's C compiler
-          - `chess.zip`: both, for an Econet file server
+          - \`cambridge-chess-$version.ssd\`: the game, ready to play, on a DFS floppy
+          - \`cambridge-chess-source-$version.ssd\`: the source, to build with Acorn's C compiler
+          - \`cambridge-chess-$version.zip\`: both, for an Econet file server
 
           Compiled by Acorn's own compiler, under Panos, on an emulated BBC Micro.
           NOTES
