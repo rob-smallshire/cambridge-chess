@@ -18,7 +18,7 @@ modules. These are the changes.
   `chess-lis`, and a game saved with no name is `game-dat`.
 - `bzero` and `memset` became `clear64`, and the arguments affected by the
   compiler's `unsigned short` fault have casts. See the
-  [notes on Acorn's C compiler](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/c/compiler-faults.md).
+  [notes on Acorn's C compiler](https://github.com/rob-smallshire/acorn-32016-notes/blob/master/languages/c/compiler-faults.md).
 
 ## Faults in the 1987 program, corrected
 
